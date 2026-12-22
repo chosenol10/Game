@@ -1,14 +1,18 @@
 'use strict'
 const $=id=>document.getElementById(id), T=THREE
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(53,1,.08,150)
-const renderer=new T.WebGLRenderer({antialias:true})
+const renderer=new T.WebGLRenderer({antialias:false})
 document.body.append(renderer.domElement)
-renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFSoftShadowMap
+let lite=true
+try{lite=localStorage.getItem('village-lite')!=='off'}catch{}
+renderer.shadowMap.type=T.PCFShadowMap
 scene.background=new T.Color(0x9fdfff)
 scene.fog=new T.FogExp2(0xb9e7ed,.016)
 function resize(){
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
+ renderer.shadowMap.enabled=!lite
+ const scale=Math.sqrt((lite?950000:2100000)/Math.max(1,innerWidth*innerHeight))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1:1.4,scale))
+ $('quality').textContent=lite?'G · Nhẹ':'G · Đẹp'
  renderer.setSize(innerWidth,innerHeight)
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
@@ -17,7 +21,7 @@ scene.add(new T.HemisphereLight(0xfff9e2,0xffdca0,1.65))
 const sun=new T.DirectionalLight(0xfff3d2,2.05)
 sun.position.set(-17,31,14);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-29,right:29,top:29,bottom:-29,near:.5,far:95})
-sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035
+sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.035
 scene.add(sun)
 const mats=new Map(), cube=new T.BoxGeometry(),sphere=new T.IcosahedronGeometry(1,0)
 const cylinder=new T.CylinderGeometry(1,1,1,10),cone=new T.ConeGeometry(1,1,8)
@@ -147,20 +151,31 @@ for(let i=-3;i<=3;i++){
  ball(stall,i<0?0xda4c25:0xffbc35,0,1.2,i*.35,.23,.26,.23)
 }
 block(3.6,9.6,1.25,2.7,2.6)
-// Batch static village meshes. Crops and sails stay independent.
-const batches=new Map()
-scene.updateMatrixWorld(true)
-scene.traverse(m=>{
- if(!m.isMesh||m.parent.userData.harvest||crops.includes(m.parent)||m.parent.parent===sails)return
- const key=[m.material.id,m.geometry.id,m.castShadow].join('/')
- if(!batches.has(key))batches.set(key,[])
- batches.get(key).push(m)
-})
-for(const batch of batches.values()){
- const a=batch[0],inst=new T.InstancedMesh(a.geometry,a.material,batch.length)
- batch.forEach((m,i)=>{inst.setMatrixAt(i,m.matrixWorld);m.removeFromParent()})
- inst.castShadow=a.castShadow;inst.receiveShadow=true;scene.add(inst)
+// Batch by geometry, keeping crop rows and rotating sails in their own coordinate spaces.
+const paint=new T.MeshLambertMaterial({color:0xffffff,flatShading:true})
+function batchMeshes(root,accept){
+ const batches=new Map()
+ root.updateWorldMatrix(true,true)
+ const inverse=root.matrixWorld.clone().invert()
+ root.traverse(m=>{
+  if(!m.isMesh||m.isInstancedMesh||!accept(m))return
+  const key=m.geometry.id+'/'+m.castShadow
+  if(!batches.has(key))batches.set(key,[])
+  batches.get(key).push(m)
+ })
+ for(const batch of batches.values()){
+  const a=batch[0],inst=new T.InstancedMesh(a.geometry,paint,batch.length)
+  batch.forEach((m,i)=>{
+   inst.setColorAt(i,m.material.color)
+   inst.setMatrixAt(i,new T.Matrix4().multiplyMatrices(inverse,m.matrixWorld))
+   m.removeFromParent()
+  })
+  inst.castShadow=a.castShadow;inst.receiveShadow=true;root.add(inst)
+ }
 }
+batchMeshes(scene,m=>!m.parent.userData.harvest&&!crops.includes(m.parent)&&m.parent.parent!==sails)
+for(const row of crops)batchMeshes(row,()=>true)
+batchMeshes(sails,()=>true)
 function character(x,z,shirt,hat){
 const hero=group(scene,x,.03,z),body=group(hero)
 const skin=0xf1ad76
@@ -188,6 +203,11 @@ box(body,0xffd763,0,1.01,.456,.14,.15,.04)
 mesh(body,cylinder,0xeaa63c,0,1.72,0,.59,.084,.59)
 mesh(body,cylinder,hat,0,1.84,0,.39,.23,.39)
 mesh(body,cylinder,0xb54425,0,1.79,0,.405,.09,.405)
+batchMeshes(body,m=>m.parent===body)
+const shade=new T.Mesh(new T.CircleGeometry(.46,12),new T.MeshBasicMaterial({color:0x39301b,transparent:true,opacity:.24,depthWrite:false}))
+shade.rotation.x=-Math.PI/2
+scene.add(shade)
+hero.userData.shade=shade
 return {hero,body,limbs}
 }
 const {hero,body,limbs}=character(0,9.6,0x17827c,0xffc758)
@@ -454,7 +474,8 @@ function villageFrame(dt){
   tag.hidden=!!talking||p.distanceTo(pos)>11||vector.z>1||vector.z< -1||Math.abs(vector.x)>.85||Math.abs(vector.y)>.78
   if(!tag.hidden){
    tag.style.left=(50+50*vector.x)+'%';tag.style.top=(50-50*vector.y)+'%'
-   tag.textContent=v.name+' · '+v.state
+   const caption=v.name+' · '+v.state
+   if(tag.textContent!==caption)tag.textContent=caption
   }
  }
  const who=nearestPerson()
@@ -502,6 +523,11 @@ function restore(){
 function reset(){pos.set(0,.03,9.6);speedY=0;yaw=0;pitch=.32;hero.rotation.y=0}
 onkeydown=e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.code==='KeyG'&&!e.repeat){
+  lite=!lite;resize()
+  try{localStorage.setItem('village-lite',lite?'on':'off')}catch{}
+  return
+ }
  if(e.code==='Space')e.preventDefault()
  if(talking){if(!e.repeat)dialogueKey(e.code);return}
  if(cutting)return
@@ -534,6 +560,7 @@ function clear(x,z,pad=.32,y=0){
 function walk(x,z){
  return x>-21&&x<23&&Math.abs(z)<20&&(!(x>11.8&&x<17.2)||Math.abs(z-2)<1.45)&&clear(x,z)
 }
+const actors=[hero,...villagers.map(v=>v.hero)]
 const vector=new T.Vector3(),aim=new T.Vector3(),offset=new T.Vector3()
 function frame(dt){
  time+=dt;sails.rotation.z=time*.5
@@ -604,12 +631,26 @@ function frame(dt){
   }
   if(cutting){$('prompt').hidden=false;set('prompt','Đang chặt cây…')}
  }
- if(time>saveTime){save();saveTime=time+1}
+ if(time>saveTime){save();saveTime=time+3}
  if(time>notice)set('toast','')
+ for(const actor of actors){
+  const shade=actor.userData.shade
+  shade.visible=lite
+  shade.position.set(actor.position.x,actor.position.x>11.8&&actor.position.x<17.2?.13:.034,actor.position.z)
+ }
  renderer.render(scene,cam)
 }
 let last=performance.now()
-function loop(now){frame(Math.min(.06,(now-last)/1000));last=now;requestAnimationFrame(loop)}
+let frames=0,since=last
+function loop(now){
+ frame(Math.min(.06,(now-last)/1000));last=now
+ frames++
+ if(now-since>=1000){
+  $('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'
+  since=now;frames=0
+ }
+ requestAnimationFrame(loop)
+}
 restore()
 if(typeof window!=='undefined')window.addEventListener('pagehide',save)
 loop(last)

@@ -24,3 +24,7 @@ Mai mặc áo đỏ. Bấm T rồi Y để nhận việc, chặt cây bằng F v
 Bấm C trong làng để xem hướng tới bờ sông. Đứng bên bờ, cách xa lan can cầu, bấm C thả câu. Khi hiện “Kéo ngay!”, bấm C trong vòng 2 giây để bắt cá. Kéo sớm hoặc muộn sẽ hụt. Esc thu cần. B mở túi. Đến sạp xanh và bấm 4 để bán hết cá, mỗi con được 4 xu. Game lưu cá đã bắt, không lưu lượt thả câu đang diễn ra.
 
 Bấm F bên thân cây để vung rìu. Gỗ chỉ được cộng khi rìu hạ xuống.
+
+## Hiệu năng 0.7.1
+
+G chuyển giữa Nhẹ (mặc định, bóng đơn giản) và Đẹp (bóng thời gian thực). Game nhớ lựa chọn trong trình duyệt. Góc dưới trái hiển thị tốc độ khung hình theo giây.
