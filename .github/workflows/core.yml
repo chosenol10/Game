@@ -10,3 +10,10 @@ jobs:
       - run: ./test.ps1
         shell: pwsh
       - run: node Tests/studio.mjs
+      - run: node Tests/village3d.cjs
+      - run: ./Play/build.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LangNho-3D
+          path: build/LangNho.html

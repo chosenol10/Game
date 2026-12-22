@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Làng nhỏ • Mùa lúa chín</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#a9e4f1;color:#fff9dc;font:600 15px "Segoe UI",sans-serif;user-select:none}canvas{display:block;touch-action:none}
+aside,footer,#prompt,#bag{position:fixed;background:#153830e8;box-shadow:0 4px 14px #16342726;border:1px solid #fff4c950;border-radius:18px;padding:14px 19px;pointer-events:none}
+aside{top:20px;left:20px;max-width:54%}small{color:#ffe396;font-size:11px;letter-spacing:2px}h2{margin:3px 0;font:700 22px Georgia}
+#bag{top:20px;right:20px;display:flex;gap:15px}b{color:#ffd574}
+footer,#prompt{left:50%;transform:translateX(-50%);bottom:16px;white-space:nowrap;font-size:13px;padding:9px 16px}#prompt{bottom:74px;background:#ffdd83;color:#19332d;font-size:17px}
+#spot{position:fixed;transform:translate(-50%,-100%);padding:5px 12px;background:#fff6d6;color:#254435;border-radius:16px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 4px #0002}
+#toast{position:fixed;left:50%;top:23%;transform:translateX(-50%);font-size:21px;text-shadow:0 2px 6px #123;pointer-events:none}
+@media(max-width:760px){aside,#bag{padding:9px;font-size:12px;top:6px;left:6px}#bag{left:auto;right:6px;flex-direction:column;gap:3px}footer{font-size:10px;max-width:96%;white-space:normal;text-align:center}h2{font-size:16px}}
+</style>
+<aside><small>LÀNG NHỎ　/　MÙA LÚA CHÍN</small><h2 id="task">Gặt ba bó lúa</h2><span id="hint">Đi theo dấu chỉ đường</span></aside>
+<div id="bag"></div><div id="spot"></div><div id="toast"></div><div id="prompt" hidden></div>
+<footer><b>WASD</b> Đi　 <b>Shift</b> Chạy　 <b>Space</b> Nhảy　 <b>Kéo chuột</b> Xoay　 <b>E</b> Tương tác　 <b>R</b> Về làng</footer>
+<script src="vendor/three.min.js"></script><script src="rules.js"></script><script src="game.js"></script></html>

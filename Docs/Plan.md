@@ -36,3 +36,7 @@ Phạm vi 0.2 là S1 và S2, tiếp đến G1. Ở ngưỡng 40, test.ps1 cho 74
 - Lượt thật trên máy đi qua 5 phòng. Luật mới dùng điều kiện coins < 5. Trên Dashboard sau hai bữa, Nam còn 4 xu, giá mới 2 xu. Phiếu cục bộ chờ chủ dự án duyệt.
 - Tests/studio.mjs dùng câu trả lời mô phỏng để chủ động gây lỗi C# rồi sửa, biên dịch thật, thử giá, duyệt và hoàn tác trên bản sao. Lượt Codex thật đã đạt ngay lần đầu.
 - Mốc tiếp theo là thử nút mua khi tạm dừng trong Unity rồi đóng gói bản chơi Windows. Chỉ sau khi kiểm tra bản chạy mới kết thúc G1.
+
+## Bản chơi 3D 0.4
+
+Đã giao một vòng gặt, bán, mua cơm và bắt đầu vụ mới trên WebGL. Chủ dự án có thể chơi qua Play/index.html. Đã chơi thủ công trong trình duyệt và thử tự động bằng Tests/village3d.cjs. Đây là nhánh chơi độc lập, chưa đạt các tiêu chí bản Unity G1–G5. Chưa lưu tiến độ khi đóng trang.

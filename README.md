@@ -1,4 +1,8 @@
-# Làng nhỏ · Studio 0.3
+# Làng nhỏ · Mùa lúa chín 0.4
+
+**Chơi ngay trên máy tính** — tải hoặc clone kho rồi mở [Play/index.html](Play/index.html) bằng trình duyệt. Đi WASD tới ruộng, bấm E gặt lúa, bán ở cối xay rồi ăn cơm. [Điều khiển và đóng gói ngoại tuyến](Play/README.md).
+
+## Studio 0.3
 
 **[Lộ trình và nghiệm thu](Docs/Plan.md) · [Ví dụ bàn giao AI](Docs/Example.md) · [Luật game](Docs/Decisions.md)**
 
