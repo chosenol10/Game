@@ -1,0 +1,107 @@
+const assert=require('node:assert/strict')
+const {createRoom}=require('../Play/room.cjs')
+const fs=require('node:fs'),{spawn}=require('node:child_process')
+const room=createRoom()
+const players=room.state.players
+const access=room.tickets.map((ticket,i)=>{
+ const {session}=room.request({ticket,join:true,name:'P'+i})
+ return {ticket,session,seq:0}
+})
+function doIt(i,op,rev=room.state.rev,tree){
+ const a=access[i]
+ return room.request({...a,...players[i],cmd:{op,rev,tree,seq:++a.seq}}).result.ok
+}
+assert.throws(()=>room.request({ticket:'unknown',join:true}))
+assert.throws(()=>room.request({ticket:room.tickets[0],join:true}))
+assert.equal(doIt(0,'use'),false)
+assert.ok(room.request({...access[0],x:-4,z:6,y:0,angle:0}).correct)
+function place(x,z){for(const p of players)Object.assign(p,{x,z})}
+const forest=require('../Play/world.cjs')().forest
+const id=forest.findIndex(t=>t.x===-6&&t.z===12)
+place(-5,12)
+assert.ok(doIt(0,'chop',0,id))
+assert.ok(!doIt(1,'chop',0,id))
+assert.ok(!doIt(1,'chop',1,id))
+assert.equal(players[0].logs,2)
+place(2,9.6)
+assert.ok(doIt(0,'sell'))
+assert.equal(players[0].coins,14)
+assert.ok(doIt(1,'buy'))
+assert.ok(doIt(1,'eat'))
+for(const [i,x] of [-3.55,-5.83,-8.11].entries()){
+ place(x,5.9)
+ const before=room.state.rev
+ assert.ok(doIt(i%2,'use'))
+ assert.ok(!doIt(1-i%2,'use',before))
+}
+place(-5,-8.3)
+assert.ok(doIt(0,'use'))
+assert.equal(room.state.food,1)
+assert.equal(room.state.stage,4)
+console.log('PASS distance, two slots, tree contention, market, shared harvest and sale')
+async function testHttp(){
+ const port=String(20000+Math.floor(Math.random()*30000))
+ const network=process.argv.includes('--network')
+ const base='http://127.0.0.1:'+port
+ const dir=fs.mkdtempSync('build/lan-')
+ fs.cpSync('Play',dir+'/Play',{recursive:true})
+ fs.mkdirSync(dir+'/.studio')
+ place(7,-3.15)
+ const file=dir+'/.studio/lan-'+port+'.json'
+ fs.writeFileSync(file,JSON.stringify(room.state))
+ const start=()=>spawn(process.execPath,network?['Play/host.cjs']:['Play/host.cjs','--local'],{cwd:dir,env:{...process.env,LANG_PORT:port},stdio:['ignore','pipe','inherit']})
+ let child=start()
+ let guestBase=base,guestId
+ const post=async input=>{
+  const origin=input.ticket===guestId?guestBase:base
+  const res=await fetch(origin+'/sync',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(input)})
+  return res.json()
+ }
+ try{
+  const readTickets=()=>new Promise((resolve,reject)=>{
+   let data=''
+   const timer=setTimeout(()=>reject(Error('Startup timeout')),15000)
+   child.stdout.on('data',b=>{
+    data+=b
+    const ids=[...data.matchAll(/#([0-9a-f]{32})/g)].map(m=>m[1])
+    if(data.includes('Ctrl+C')){
+     clearTimeout(timer)
+     const addr=data.match(/MOI BAN +(http:\/\/[\d.:]+)/)
+     if(!addr)return reject(Error('No private LAN address'))
+     guestBase=addr[1];guestId=ids[1];resolve(ids.slice(0,2))
+    }
+   })
+  })
+  const tokens=await readTickets()
+  assert.match(await(await fetch(guestBase)).text(),/lan.js/)
+  if(network)assert.notEqual(guestBase,base)
+  assert.ok((await post({ticket:'bad'})).error)
+  const clients=await Promise.all(tokens.map(async ticket=>({ticket,session:(await post({ticket,join:true})).session})))
+  const rev=room.state.rev
+  const buy=clients.map(c=>({...c,x:7,z:-3.15,y:0,angle:0,cmd:{op:'use',rev,seq:1}}))
+  const before=players.reduce((n,p)=>n+p.coins,0)
+  const results=await Promise.all(buy.map(post))
+  assert.equal(results.filter(r=>r.result.ok).length,1)
+  for(const msg of buy){
+   const r=await post(msg)
+   assert.equal(r.state.round,1)
+   assert.equal(r.state.food,0)
+   assert.equal(r.state.players.reduce((n,p)=>n+p.coins,0),before-3)
+   assert.deepEqual(r.online,[true,true])
+  }
+  const again=await post({...clients[0],join:true})
+  assert.equal(again.state.round,1)
+  assert.equal(JSON.parse(fs.readFileSync(file)).round,1)
+  const stopped=new Promise(resolve=>child.once('exit',resolve))
+  child.kill();await stopped
+  child=start()
+  const fresh=await readTickets()
+  assert.ok((await post({ticket:tokens[0],join:true})).error)
+  const reloaded=await post({ticket:fresh[1],join:true})
+  assert.equal(reloaded.state.round,1)
+  assert.deepEqual(reloaded.state.players,again.state.players)
+  console.log('PASS server restart, saved inventory and rotated invite links')
+  console.log('PASS HTTP two clients, one last meal charged, replay, rejoin and disk save')
+ }finally{child.kill()}
+}
+testHttp().catch(e=>{console.error(e);process.exitCode=1})

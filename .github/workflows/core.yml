@@ -11,9 +11,16 @@ jobs:
         shell: pwsh
       - run: node Tests/studio.mjs
       - run: node Tests/village3d.cjs
+      - run: node Tests/lan.cjs
       - run: ./Play/build.ps1
         shell: pwsh
       - uses: actions/upload-artifact@v4
         with:
           name: LangNho-3D
           path: build/LangNho.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LangNho-LAN
+          path: |
+            Choi-LAN.cmd
+            Play/

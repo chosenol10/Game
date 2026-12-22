@@ -1,4 +1,8 @@
-# Làng nhỏ · Mùa lúa chín 0.9
+# Làng nhỏ · 1.0 RC1
+
+**Hai người** — chủ phòng mở [Choi-LAN.cmd](Choi-LAN.cmd) trên Windows với Node.js 22+. Gửi đường dẫn MOI BAN cho người cùng mạng. [Cách chơi LAN](Play/LAN.md) · [Kết quả kiểm thử](Docs/Review-v1.md)
+
+## Chơi đơn WebGL 0.9
 
 **Chơi ngay trên máy tính** — tải hoặc clone kho rồi mở [Play/index.html](Play/index.html) bằng trình duyệt. Bấm H để chọn lô và xây nhà bằng 6 gỗ. Bấm E trước cửa để vào nhà và E cạnh giường để ngủ. Bấm C để tìm bờ sông hoặc thả câu. Bấm T gần Mai để nhận nhiệm vụ giao gỗ. Đi WASD tới ruộng, bấm E gặt lúa, bán ở cối xay rồi ăn cơm. [Điều khiển và đóng gói ngoại tuyến](Play/README.md).
 

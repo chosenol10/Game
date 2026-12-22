@@ -1,4 +1,5 @@
 'use strict'
+let lan=null
 const $=id=>document.getElementById(id), T=THREE
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(53,1,.08,150)
 const renderer=new T.WebGLRenderer({antialias:false})
@@ -328,9 +329,13 @@ function toolsFrame(){
   hand.rotation.x=1.1+1.68*Math.sin(Math.PI*Math.min(1,a*1.6))
   body.rotation.x=-.26*a
   const tree=cutting.tree
-  if(age>.46&&!tree.cut){
+  if(age>.46&&!tree.cut&&!cutting.sent){
+   cutting.sent=true
+   if(lan)lan.send('chop',forest.indexOf(tree))
+   else{
    fell(tree,true);logs+=2;spend(6);hunger=Math.min(100,hunger+5)
    note('+2 gỗ · Sạp xanh thu mua gỗ');save()
+   }
   }
   if(age>.76)cutting=null
  }
@@ -469,7 +474,8 @@ function dialogueKey(code){
 }
 function villageFrame(dt){
  for(const [i,v] of villagers.entries()){
-  advanceResident(v,dt)
+  if(lan)lan.resident(v,i,dt)
+  else advanceResident(v,dt)
   const p=v.hero.position,tag=$('person'+i)
   vector.copy(p);vector.y+=2.07;vector.project(cam)
   tag.hidden=!!talking||p.distanceTo(pos)>11||vector.z>1||vector.z< -1||Math.abs(vector.x)>.85||Math.abs(vector.y)>.78
@@ -716,6 +722,7 @@ function roomFrame(dt){
  renderer.render(room,roomCam)
 }
 function save(){
+ if(lan)return
  const data=JSON.stringify({minutes,energy,inside,style,layout,rx:rp.x,rz:rp.z,home,stored,fish,contract,people:remember(),coins,hunger,food,stage,round,logs,apples,x:pos.x,z:pos.z,yaw,cut:forest.map(t=>t.cut)})
  if(data===lastSave)return
  try{localStorage.setItem(storeKey,data);lastSave=data;$('save').textContent='✓ Đã lưu'}
@@ -755,6 +762,7 @@ function restore(){
 function reset(){pos.set(0,.03,9.6);speedY=0;yaw=0;pitch=.32;hero.rotation.y=0}
 onkeydown=e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(lan&&lan.key(e))return
  if(e.code==='KeyG'&&!e.repeat){
   lite=!lite;resize()
   try{localStorage.setItem('village-lite',lite?'on':'off')}catch{}
@@ -891,11 +899,12 @@ function frame(dt){
  }
  marker.visible=true;$('toast').hidden=false
  homeHUD()
+ if(lan)lan.draw(dt,set)
  if(time>saveTime){save();saveTime=time+3}
  if(time>notice)set('toast','')
  for(const actor of actors){
   const shade=actor.userData.shade
-  shade.visible=lite
+  shade.visible=lite&&actor.visible
   shade.position.set(actor.position.x,actor.position.x>11.8&&actor.position.x<17.2?.13:.034,actor.position.z)
  }
  renderer.render(scene,cam)
@@ -911,6 +920,7 @@ function loop(now){
  }
  requestAnimationFrame(loop)
 }
-restore()
+if(typeof connectVillage==='function')lan=connectVillage()
+else restore()
 if(typeof window!=='undefined')window.addEventListener('pagehide',save)
 loop(last)

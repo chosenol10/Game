@@ -16,7 +16,7 @@ Một người có thể sống qua một ngày trong làng, làm việc lấy x
 | G2 · Một ngày làm việc | Nhận ca, kiếm 3 xu, mua bữa, kết thúc ngày | Chơi liên tục 24 giờ game, không cần lệnh thử, tiền và kho khớp | Chưa làm |
 | G3 · Trở lại làng | Lưu, thoát, mở lại và chơi tiếp | Khớp giờ, tiền, kho, từng NPC. File lỗi có thông báo và không mất bản tốt | Chưa làm |
 | G4 · Đi bộ trong làng | Đi giữa ruộng và quán, bấm E làm ca và mua đồ | Ngoài tầm không tương tác, lưu và tải được vị trí | Chưa làm |
-| G5 · Hai người LAN | Host và Join cùng làm, mua, rời và vào lại | Hai máy tranh phần cuối chỉ một người trả tiền, dữ liệu hai bên khớp | Chưa làm |
+| G5 · Hai người LAN | Host và Join cùng làm, mua, rời và vào lại | Hai máy tranh phần cuối chỉ một người trả tiền, dữ liệu hai bên khớp | RC1 · Đã thử 2 phiên một máy, chờ 2 máy |
 
 Chưa cam kết ngày phát hành khi chưa có thời gian đo trên Unity. Sau G1, ghi thời gian thực tế từ khi nhận việc đến bản chơi được để ước lượng G2. Nghề khác, xe, xây nhà, xếp hạng và LLM trong game để sau vòng chơi này.
 

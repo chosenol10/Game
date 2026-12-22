@@ -1,0 +1,124 @@
+'use strict'
+function connectVillage(){
+ const ticket=location.hash.slice(1)
+ const slot='village-room-'+ticket
+ const guest=character(0,9.6,0xa63d48,0xe59342)
+ actors.push(guest.hero)
+ const tag=document.createElement('div')
+ tag.className='person'
+ document.body.append(tag)
+ const badge=document.createElement('div')
+ badge.id='lanStatus'
+ badge.style.cssText='position:fixed;bottom:92px;left:12px;background:#14372eea;color:white;border-radius:12px;padding:8px 13px;max-width:42%;font-size:13px;pointer-events:none'
+ document.body.append(badge)
+ const panel=document.createElement('form')
+ panel.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#102f2cb8;z-index:8'
+ panel.innerHTML='<div style="background:#163c32;padding:28px;border-radius:22px;width:min(88vw,390px)"><small>LÀNG NHỎ / LAN · 2 NGƯỜI</small><h2>Chung một vụ mùa</h2><p>Gặt 3 bó lúa cùng nhau. Bán tại cối xay, mỗi người nhận 3 xu. Quán chỉ có một phần cơm mỗi vụ.</p><input aria-label="Tên" maxlength="18" placeholder="Tên người chơi" style="width:100%;padding:12px;border-radius:8px;border:none"><button style="margin-top:12px;padding:12px;width:100%;background:#ffdb7e;color:#173730;border:none;border-radius:10px;font-weight:bold;cursor:pointer">Vào làng</button><p role="alert"></p></div>'
+ document.body.append(panel)
+ const input=panel.querySelector('input'),error=panel.querySelector('p[role]')
+ const button=panel.querySelector('button')
+ document.querySelector('footer').textContent='LAN · WASD Đi   Shift Chạy   E Gặt / bán / ăn   F Chặt cây   B Túi   1 Bán gỗ   2 Mua táo   3 Ăn táo   R Về làng'
+ const sessionKey=()=>{try{return sessionStorage.getItem(slot)}catch{return null}}
+ let session=sessionKey(),live=false,cmd=null,seq=0,revision=-1,resetting=false,ready=false
+ let other=null,extras=[],connected=false,latest=0,nowName=''
+ const seen=new Set()
+ guest.hero.visible=guest.hero.userData.shade.visible=false
+ function apply(d,joining){
+  const a=d.state,p=a.players[d.i]
+  if(joining||d.correct){
+   pos.set(p.x,.03,p.z);speedY=0
+   if(joining)hero.rotation.y=p.angle
+  }
+  if(revision!==a.rev){
+   revision=a.rev
+   stage=a.stage;round=a.round;food=a.food;count=Math.min(stage,3)
+   crops.forEach((c,i)=>c.scale.y=i<stage?.17:1)
+   for(const i of seen)if(!a.cut.includes(i))fell(forest[i],false)
+   seen.clear()
+   for(const i of a.cut){seen.add(i);fell(forest[i],true)}
+   coins=p.coins;logs=p.logs;apples=p.apples;hunger=p.hunger
+  }
+  minutes=a.minutes
+  extras=d.npc
+  other=d.online[1-d.i]?a.players[1-d.i]:null
+  if(other&&(!guest.hero.visible||guest.hero.position.distanceTo(other)>4))guest.hero.position.set(other.x,other.y,other.z)
+  nowName=other?other.name:'Chờ bạn vào'
+  const status='LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+a.event
+  if(badge.textContent!==status)badge.textContent=status
+  if(cmd&&d.seq>=cmd.seq){if(d.result?.ok)energy=Math.max(0,Math.min(100,energy+(d.result.energy||0)));note(d.result?.msg||'Đã đồng bộ');cmd=null}
+  seq=d.seq;resetting=false;connected=true;latest=performance.now()
+ }
+ async function sync(join=false){
+  try{
+   const r=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3500),
+    body:JSON.stringify({ticket,session,join,name:input.value,x:pos.x,z:pos.z,y:pos.y,angle:hero.rotation.y,cmd,reset:resetting})})
+   const d=await r.json()
+   if(!r.ok){
+    live=false;ready=false;connected=false;cmd=null;keys.clear();panel.style.display='grid';error.textContent=d.error;button.disabled=false
+    return
+   }
+   if(join){
+    session=d.session;try{sessionStorage.setItem(slot,session)}catch{}
+    panel.style.display='none';input.blur();live=ready=true;keys.clear()
+   }
+   apply(d,join)
+  }catch{
+   connected=false;keys.clear()
+   badge.textContent='Mất kết nối · Đang thử lại…'
+   if(join){error.textContent='Không kết nối được máy chủ.';button.disabled=false}
+  }
+  if(live)setTimeout(()=>sync(),connected?85:900)
+ }
+ panel.onsubmit=e=>{e.preventDefault();button.disabled=true;sync(true)}
+ if(!ticket)error.textContent='Hãy mở đúng liên kết trong cửa sổ chủ phòng.'
+ function send(op,tree){
+  if(connected&&!cmd)cmd={op,tree,rev:revision,seq:seq+1}
+ }
+ function key(e){
+  if(!ready||!connected||!live)return true
+  if(e.code==='KeyR'){if(!e.repeat)resetting=true;return true}
+  if(e.code==='KeyE'){if(!e.repeat)send('use');return true}
+  const op={Digit1:'sell',Digit2:'buy',Digit3:'eat'}[e.code]
+  if(op){if(!e.repeat)send(op);return true}
+  if(['KeyT','KeyC','KeyH','Digit4'].includes(e.code)){note('Tính năng này ở bản chơi đơn');return true}
+  return false
+ }
+ function draw(dt,set){
+  const active=connected&&performance.now()-latest<3000
+  guest.hero.visible=guest.hero.userData.shade.visible=active&&!!other
+  tag.hidden=true
+  if(guest.hero.visible){
+   const v=guest.hero.position,walking=Math.hypot(other.x-v.x,other.z-v.z)>.04
+   v.lerp(other,1-Math.exp(-16*dt));guest.hero.rotation.y=other.angle
+   for(const {leg,arm,k} of guest.limbs){leg.rotation.x=walking?k*Math.sin(time*10)*.6:0;arm.rotation.x=-leg.rotation.x}
+   vector.copy(v);vector.y+=2.22;vector.project(cam)
+   if(Math.abs(vector.x)<.95&&Math.abs(vector.y)<.95&&Math.abs(vector.z)<1){
+    tag.hidden=false;tag.textContent=nowName
+    tag.style.left=(50+50*vector.x)+'%';tag.style.top=(50-50*vector.y)+'%'
+   }
+  }
+  $('social').hidden=true
+  set('save',active?'LAN · Máy chủ lưu':'LAN · Chưa kết nối')
+  if(stage>=3){
+   const action=stage===3?'Bán lúa · mỗi người +3 xu':'Mua phần cuối · 3 xu'
+   set('spot',action+' · '+Math.ceil(distance())+' m')
+   if(distance()<=1.8)set('prompt','E　'+action)
+  }
+  if(!cutting&&distance()>1.8&&!market()){
+   $('prompt').hidden=!nearby()
+   if(nearby())set('prompt','F　Chặt cây · +2 gỗ')
+  }
+  if($('pack').hidden===false)set('pack',logs+' gỗ · '+apples+' táo · Lúa chung '+count+'/3\n1 Bán gỗ · 2 Mua táo · 3 Ăn táo')
+ }
+ function resident(v,i,dt){
+  const p=extras[i]
+  if(!p){v.state='Chờ vào làng';return}
+  v.hero.position.lerp({x:p[0],y:.03,z:p[1]},1-Math.exp(-16*dt))
+  v.hero.rotation.y=p[2];v.state=p[3]||'Nghỉ'
+  for(const {leg,arm,k} of v.limbs){
+   leg.rotation.x=v.state==='Đang đi'?k*Math.sin(time*8)*.55:0
+   arm.rotation.x=-leg.rotation.x
+  }
+ }
+ return {key,draw,resident,send}
+}

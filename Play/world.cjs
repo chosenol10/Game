@@ -1,0 +1,19 @@
+// Run the bundled village once without a GPU to share collision geometry and NPC routes.
+const vm=require('node:vm')
+const fs=require('node:fs')
+const THREE={...require('./vendor/three.min.js')}
+THREE.WebGLRenderer=class{
+ shadowMap={};domElement={}
+ setSize(){} setPixelRatio(){} render(){}
+}
+module.exports=function world(){
+ const context=vm.createContext({THREE,performance,innerWidth:1280,innerHeight:720,devicePixelRatio:1,
+  document:{body:{append(){}},getElementById:()=>({style:{}})},
+  requestAnimationFrame(){},onresize:null,onkeydown:null,onkeyup:null,onblur:null})
+ for(const f of ['rules','game'])vm.runInContext(fs.readFileSync(__dirname+'/'+f+'.js','utf8'),context)
+ return vm.runInContext(`({walk,forest,goals,meal,advance(dt){
+   time+=dt
+   for(const v of villagers)advanceResident(v,dt)
+   return villagers.map(v=>[v.hero.position.x,v.hero.position.z,v.hero.rotation.y,v.state])
+ }})`,context)
+}

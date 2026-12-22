@@ -1,0 +1,22 @@
+# Làng nhỏ 1.0 RC1 · Hai người cùng làng
+
+## Mở phòng
+
+1. Chủ phòng dùng Windows có Node.js 22 trở lên. Giải nén toàn bộ nếu dùng ZIP. Bấm đúp **Choi-LAN.cmd** ở thư mục gốc hoặc chạy `node Play/host.cjs`. Giữ cửa sổ lệnh mở.
+2. Mở đường dẫn **CHU PHONG** trên máy chủ nếu trình duyệt chưa tự mở. Nhập tên và bấm **Vào làng**.
+3. Gửi riêng đúng một đường dẫn **MOI BAN** cho bạn cùng mạng Wi-Fi hoặc Ethernet. Nếu có nhiều địa chỉ, chọn địa chỉ IPv4 của kết nối đang dùng. Máy khách chỉ cần trình duyệt WebGL và bàn phím. Nếu không kết nối được, kiểm tra hai máy có cùng mạng riêng, mạng có cô lập thiết bị không và Node có được phép nhận kết nối riêng ở cổng TCP 4780 không. Không cần mở cổng trên router.
+4. Kiểm tra góc trái hiển thị **LAN 2/2** và tên người còn lại. Để ra khỏi phòng, đóng tab. Chờ 6 giây trước khi mở lại cùng liên kết nếu bị báo chỗ đang dùng. Chủ phòng dùng Ctrl+C để lưu và dừng. Khi mở lại sẽ có liên kết mới.
+
+## Mục tiêu chung
+
+WASD di chuyển, Shift chạy, Space nhảy, kéo chuột xoay camera, G đổi đồ họa, R về làng. Hai người có thể thay phiên nhau bấm E gần từng dấu vàng. Ruộng chỉ có 3 bó chung. Một người bán ở cối xay thì mỗi ví nhận 3 xu. Quán có một phần cuối giá 3 xu. Người mua trước ăn cơm và mở vụ mới cho cả hai. Người còn lại có thể mua táo ở sạp.
+
+F chặt cây, B mở túi, 1 bán gỗ và 2 mua táo ở sạp xanh, 3 ăn táo. Cây đã chặt mọc lại vào vụ mới. NPC đi lại theo cùng thời gian phòng. Hội thoại, nhiệm vụ Mai, nhà, nội thất và câu cá chỉ trong bản chơi đơn Play/index.html.
+
+## Dữ liệu và giới hạn
+
+Một phòng hai chỗ cho mỗi máy chủ. Ví và túi gắn với chỗ chủ hoặc khách, không gắn với tên. Tệp .studio/lan-4780.json lưu trên máy chủ, tách khỏi dữ liệu trình duyệt của bản đơn. Mỗi giao dịch có thay đổi được ghi ngay, vị trí được lưu định kỳ 5 giây. Năng lượng và lộ trình NPC không lưu qua khởi động lại. Không có tài khoản. Bạn mới dùng liên kết khách sẽ tiếp tục chỗ khách cũ. Chỉ chơi qua HTTP trên mạng riêng tin cậy, không công bố liên kết. Chế độ này không dành cho máy chủ Internet hoặc thi đấu.
+
+## Thử nghiệm hai thiết bị còn lại
+
+Mở liên kết khách từ một thiết bị khác. Kiểm tra mỗi người thấy đối phương đi lại. Gặt xen kẽ và bán lúa. Đến quán, bấm E gần như đồng thời. Cần có đúng một người mất 3 xu, cả hai sang cùng vụ và cùng thấy lúa mọc lại. Thoát, vào lại, xác nhận ví và túi vẫn khớp.
