@@ -5,6 +5,7 @@ public class VillagePanel : MonoBehaviour
 {
     Village village = new Village();
     bool running;
+    string message = "";
     float elapsed;
     Vector2 scroll;
 
@@ -31,8 +32,17 @@ public class VillagePanel : MonoBehaviour
         if (GUILayout.Button(running ? "Dừng" : "Chạy")) running = !running;
         if (GUILayout.Button("+1 giờ")) village.Tick();
         if (GUILayout.Button("+30 ngày")) for (int i=0;i<720;i++) village.Tick();
-        if (GUILayout.Button("Đặt lại")) { village = new Village(); running = false; elapsed = 0; }
+        if (GUILayout.Button("Đặt lại")) { village = new Village(); running = false; elapsed = 0; message = ""; }
         GUILayout.EndHorizontal();
+        if (!running) {
+            var nam = village.People[0];
+            int price = MealRule.Price(nam.Coins, nam.Hunger, village.Food);
+            if (GUILayout.Button("Nam · Mua bữa (" + price + " xu)")) {
+                string r = village.BuyMeal(nam);
+                message = r=="ok" ? "Đã mua 1 phần" : r=="poor" ? "Không đủ xu" : r=="empty" ? "Hết hàng" : "Luật không hợp lệ";
+            }
+            GUILayout.Label(message);
+        }
         foreach (var p in village.People)
         {
             GUILayout.BeginHorizontal();

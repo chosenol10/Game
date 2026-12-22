@@ -1,10 +1,22 @@
-# Làng nhỏ · Studio 0.2
+# Làng nhỏ · Studio 0.3
 
 **[Lộ trình và nghiệm thu](Docs/Plan.md) · [Ví dụ bàn giao AI](Docs/Example.md) · [Luật game](Docs/Decisions.md)**
 
 ## Dùng ngay trên Windows
 
 Cần Node.js 22 trở lên và .NET Framework 4.x 64-bit. Không cần npm install hoặc Unity để dùng Studio. Mở **Studio.cmd**, giữ cửa sổ lệnh và truy cập [Bàn điều phối](http://127.0.0.1:4731/). Hoặc chạy `node Studio/server.mjs` từ thư mục gốc. Dừng bằng Ctrl+C khi hàng đợi trống.
+
+### Chơi và sửa luật trong v0.3
+
+**Bữa trưa của Nam** chạy mã C# trên Windows ngay trong Dashboard. Mỗi phiên bắt đầu với 10 xu, đói 80 và 20 phần. Mua hai lần sẽ còn 4 xu và 18 phần theo luật mặc định. Bấm **+1 giờ** để cả làng sinh hoạt. **Chơi lại** xóa lượt thử. Tải lại trang cũng đặt lại phiên. Giới hạn 240 thao tác mỗi phiên.
+
+Trong **Viết luật bữa ăn bằng AI**, nhập yêu cầu rồi chọn **Giao viết C#**. Cần Codex CLI đã đăng nhập. Director chốt phạm vi, Design viết ví dụ, Architect xác định thứ tự điều kiện, Developer sinh hai biểu thức C# và QA rà soát. Tối đa 7 lượt gồm một vòng sửa. Mỗi lần biên dịch dùng bản sao riêng. Lỗi cú pháp, kiểm thử thất bại hoặc QA trả lại sẽ được chuyển cho Developer.
+
+Trong **Sổ bàn giao**, xem các bước và dòng mã trước/sau. Chọn **Chơi thử đề xuất**, thử mua 2 lần với yêu cầu mẫu. Giá tiếp theo phải còn 2 xu. **Về bản hiện tại** để đối chiếu. **Áp dụng vào game** ghi MealRule.cs trên máy. **Hoàn tác** khôi phục phiên bản trước khi duyệt nếu mã lõi chưa đổi. Không tự đẩy thay đổi lên GitHub. Các phiếu của phiên bản cũ giữ lịch sử và cần chạy lại nếu mã đã đổi.
+
+Phạm vi viết mã chỉ gồm giá mua thủ công 1–20 xu và mức giảm đói 1–100 dựa trên xu, độ đói, kho. NPC tự ăn vẫn theo giá 3 xu. Không nhập khóa hoặc dữ liệu nhạy cảm. Chỉ mở kho mã đáng tin vì máy chủ biên dịch và chạy tệp C# của dự án.
+
+### Các chức năng khác
 
 1. **Thử cân bằng kho**. Nhập 50, chọn **Chạy thử cục bộ**. Studio biên dịch hai bản C# tách biệt và so sánh 720 giờ. Mở từng dòng trong sổ bàn giao để đọc bằng chứng. Từ chối để giữ nguyên. Áp dụng sẽ ghi ngay vào Game/Assets/Core/Balance.cs trên máy. Muốn hoàn tác, thử lại giá trị cũ và duyệt. Khởi động lại Play trong Unity để dùng cấu hình mới.
 2. **Giao thiết kế cho AI**. Cần Codex CLI đã đăng nhập, chạy được `codex login status`. Gửi mục tiêu và điều kiện đạt. Mỗi phiếu dùng 3–5 lượt Codex qua tài khoản của bạn. Director chọn một trong sáu phòng theo yêu cầu. Phòng này viết đặc tả, QA có thể trả lại một lần. Duyệt lưu vào `.studio/<id>/approved.md`. Chưa tự sinh hoặc hợp nhất mã tính năng.

@@ -1,3 +1,4 @@
+import {develop,rule,play,digest} from './code.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import {execFile} from 'node:child_process'
@@ -46,7 +47,9 @@ async function execute(j){
   try{
     fs.mkdirSync(path)
     j.hash=version()
-    if(j.kind==='ai'){
+    if(j.kind==='code'){
+      await develop(j,path,step)
+    }else if(j.kind==='ai'){
       j.result=await plan(j.goal,(role,t,c)=>step(role,()=>agent(role,t,c,path+'/'+j.steps.length+'.txt')))
     }else{
       j.before=current()
@@ -73,21 +76,31 @@ function pump(){
 function act(body){
   if(body.action==='new'){
     const {kind,goal,limit}=body
-    if(kind==='ai'){
+    if(kind==='ai'||kind==='code'){
       if(typeof goal!=='string'||!goal.trim()||goal.length>900) throw Error('Cần yêu cầu từ 1 đến 900 ký tự')
     }else if(kind!=='balance'||!Number.isInteger(limit)||limit<1||limit>200) throw Error('Chọn số nguyên từ 1 đến 200')
-    jobs.push({id:randomUUID(),kind,goal:kind==='ai'?goal:'Thử ngưỡng kho '+limit,limit:kind==='balance'?limit:null,status:'queued',created:new Date(),steps:[]})
+    jobs.push({id:randomUUID(),kind,goal:kind!=='balance'?goal:'Thử ngưỡng kho '+limit,limit:kind==='balance'?limit:null,status:'queued',created:new Date(),steps:[]})
     save();pump();return
   }
   const j=jobs.find(x=>x.id===body.id)
+  if(body.action==='undo'){
+    if(!j||j.status!=='done'||!j.after||j.after!==version()||!['balance','code'].includes(j.kind))
+      throw Error('Mã đã đổi hoặc phiếu chưa áp dụng. Không thể hoàn tác an toàn.')
+    if(j.kind==='code') write(rule,j.base)
+    else write(config,source(j.before))
+    j.status='undone';j.undone=new Date();save();return
+  }
   if(!j||j.status!=='review') throw Error('Phiếu chưa sẵn sàng hoặc đã xử lý')
   if(body.action==='reject') j.status='rejected'
   else if(body.action==='approve'){
     if(j.hash!==version()) throw Error('Mã đã thay đổi. Hãy chạy lại trước khi duyệt.')
-    if(j.kind==='balance'){
+    if(j.kind==='code'){
+      write(rule,j.code)
+    }else if(j.kind==='balance'){
       if(read(config).trim()!==source(j.before).trim()) throw Error('Balance.cs đã được sửa thủ công')
       write(config,source(j.limit))
     }else write(dir+'/'+j.id+'/approved.md','# '+j.goal+'\n\n'+j.result)
+    if(j.kind!=='ai')j.after=version()
     j.status='done'
   }else throw Error('Thao tác không hợp lệ')
   j.decided=new Date();save()
@@ -107,7 +120,14 @@ const server=http.createServer(async(req,res)=>{
       let data=''
       req.setEncoding('utf8')
       for await(const part of req){data+=part;if(data.length>8000)throw Error('Quá dài')}
-      act(JSON.parse(data))
+      const body=JSON.parse(data)
+      if(body.action==='play'){
+        const j=jobs.find(x=>x.id===body.id)
+        if(body.id&&(!j||j.kind!=='code'||j.status!=='review'||j.hash!==version())) throw Error('Bản thử đã cũ')
+        const src=j?j.code:read(rule)
+        return res.end(JSON.stringify({state:await play(src,body.history)}))
+      }
+      act(body)
     }else if(req.method!=='GET') throw Error('Method')
     res.end(JSON.stringify({jobs,current:current()}))
   }catch(e){res.statusCode=400;res.end(JSON.stringify({error:e.message}))}
@@ -115,6 +135,9 @@ const server=http.createServer(async(req,res)=>{
 server.listen(port,'127.0.0.1',()=>{
   for(const j of jobs) if(['running','queued'].includes(j.status)){
     j.status='blocked';j.error='Phiên trước bị ngắt. Hãy chạy lại.'
+  }
+  for(const j of jobs) if(j.status==='review'&&j.hash!==version()){
+    j.status='blocked';j.error='Phiếu của bản mã trước. Đọc lại bàn giao hoặc chạy lại để duyệt.'
   }
   save()
   console.log('Studio http://'+host)

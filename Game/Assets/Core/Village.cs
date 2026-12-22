@@ -28,6 +28,26 @@ namespace LifeSim
                     Hunger = People.Count * 6, Fatigue = People.Count * 8 });
         }
 
+        public string BuyMeal(Citizen p)
+        {
+            if (!People.Contains(p)) return "invalid";
+            if (Food == 0) return "empty";
+            int cost = MealRule.Price(p.Coins, p.Hunger, Food);
+            int relief = MealRule.Relief(p.Coins, p.Hunger, Food);
+            if (cost < 1 || cost > 20 || relief < 1 || relief > 100) return "invalid";
+            if (p.Coins < cost) return "poor";
+            Consume(p, cost, relief);
+            return "ok";
+        }
+
+        private void Consume(Citizen p, int cost, int relief)
+        {
+            Food--; Meals++; p.Coins -= cost; Treasury += cost;
+            p.Hunger = Math.Max(0, p.Hunger - relief);
+            p.Action = "Ăn";
+        }
+
+
         public void Tick()
         {
             // Rotate priority when several citizens compete for the last meal.
@@ -41,8 +61,7 @@ namespace LifeSim
                 int rest = p.Fatigue;
                 if (eat >= 50 && eat >= rest && eat >= work)
                 {
-                    Food--; Meals++; p.Coins -= 3; Treasury += 3;
-                    p.Hunger -= 50; p.Action = "Ăn";
+                    Consume(p, 3, 50);
                 }
                 else if (rest >= 50 && rest >= work)
                 {

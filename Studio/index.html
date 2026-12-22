@@ -13,9 +13,23 @@ pre{white-space:pre-wrap;font:inherit;background:#f5f7f5;padding:14px;border-rad
 summary{cursor:pointer;padding:5px}b{background:#e2f2df;padding:4px 10px;border-radius:8px;font-size:14px}
 .review{background:#ffebbc}.blocked,#error{color:#9e382a}.blocked{background:#ffe5de}
 @media(max-width:700px){section{grid-template-columns:1fr}h1{font-size:32px}}
+#game{background:#123e36;color:white;padding:26px}#game small{color:#bde0cd}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:14px 0}
+#stats div{padding:10px;background:#ffffff12;border-radius:10px}#stats strong{display:block;font:28px Georgia}
+#buy{background:#ffd67c;color:#203f38}#game button:disabled{opacity:.55}
+progress{accent-color:#247962;width:100%}#feedback{color:#ffe3a0}
 </style>
-<main><header><strong>◈　LÀNG NHỎ　 /　 STUDIO 02</strong><small id="stock"></small></header>
+<main><header><strong>◈　LÀNG NHỎ　 /　 STUDIO 03</strong><small id="stock"></small></header>
 <h1>Bàn điều phối</h1><div id="counts"></div>
+<article id="game">
+<div class="line"><h2>Bữa trưa của Nam</h2><small id="mode">Bản hiện tại</small></div>
+<div id="stats"></div><p id="feedback" role="status">Đang biên dịch C#…</p>
+<button id="buy">Mua bữa</button><button id="tick">+1 giờ</button><button id="reset">Chơi lại</button><button class="alt" id="home">Về bản hiện tại</button>
+</article>
+<article><h3>Viết luật bữa ăn bằng AI</h3>
+<p>Giao Developer sửa giá từ 1–20 xu hoặc mức giảm đói từ 1–100 theo số xu, độ đói và lượng hàng. Thử bản mới trước khi duyệt.</p>
+<textarea id="brief" aria-label="Luật bữa ăn" rows="2" maxlength="900">Nếu còn dưới 5 xu thì một bữa giá 2 xu, còn lại 3 xu. Giữ mức giảm đói 50.</textarea>
+<button id="code">Giao viết C#</button> <small>Tối đa 7 lượt Codex · 1 lần sửa</small></article>
 <section><article><h3>01　Thử cân bằng kho</h3>
 <p>So sánh 30 ngày trước và sau thay đổi. Chỉ ghi vào game khi bạn duyệt.</p>
 <label>Ngưỡng giảm sản xuất (1–200)<input id="limit" type="number" min="1" max="200" value="50"></label>
@@ -28,7 +42,7 @@ summary{cursor:pointer;padding:5px}b{background:#e2f2df;padding:4px 10px;border-
 <p id="error" role="alert"></p><div id="list"></div></main>
 <script>
 const $=id=>document.getElementById(id)
-const names={queued:'Xếp hàng',running:'Đang làm',review:'Chờ bạn duyệt',blocked:'Bị chặn',done:'Đã duyệt',rejected:'Đã từ chối'}
+const names={undone:'Đã hoàn tác',queued:'Xếp hàng',running:'Đang làm',review:'Chờ bạn duyệt',blocked:'Bị chặn',done:'Đã duyệt',rejected:'Đã từ chối'}
 function add(parent,tag,text,cls=''){
  const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e
 }
@@ -40,6 +54,7 @@ async function refresh(body){
  const r=await fetch('/jobs',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
  const data=await r.json()
  if(!r.ok)throw Error(data.error)
+ if(body&&['approve','undo','reject'].includes(body.action))await play('','')
  const key=JSON.stringify(data)
  if(key===last)return
  last=key
@@ -50,9 +65,14 @@ async function refresh(body){
  $('list').textContent=jobs.length?'':'Chưa có phiếu. Thử ngưỡng 50 để xem báo cáo đầu tiên.'
  for(const j of jobs.reverse()){
  const box=add($('list'),'article',''),line=add(box,'div','','line')
- add(line,'small',new Date(j.created).toLocaleString('vi-VN')+' · '+(j.kind==='ai'?'Codex':'C# cục bộ'))
+ add(line,'small',new Date(j.created).toLocaleString('vi-VN')+' · '+(j.kind==='code'?'Developer · C#':j.kind==='ai'?'Codex':'C# cục bộ'))
  add(line,'b',names[j.status],j.status)
  add(box,'h3',j.goal)
+ if(j.kind==='code'){
+ const done=new Set(j.steps.filter(s=>s.end).map(s=>s.role.split(' ')[0]).filter(r=>['Director','Design','Architect','Developer','QA'].includes(r)))
+ add(box,'small',done.size+'/5 phòng đã phản hồi · '+j.steps.filter(s=>s.role==='Developer').length+' lần viết mã')
+ const bar=add(box,'progress','');bar.max=5;bar.value=done.size
+ }
  j.steps.forEach((s,i)=>{
  const d=add(box,'details','');d.id=j.id+i;d.open=open.has(d.id)
  add(d,'summary',(s.end?'✓ ':j.status==='blocked'?'× ':'… ')+s.role)
@@ -61,16 +81,43 @@ async function refresh(body){
  if(j.error)add(box,'pre',j.error,'blocked')
  if(j.result)add(box,'pre',j.result)
  if(j.status==='review'){
+ if(j.kind==='code')add(box,'button','Chơi thử đề xuất','alt').onclick=()=>{play('',j.id);$('game').scrollIntoView()}
  add(box,'button',j.kind==='ai'?'Duyệt và lưu đặc tả':'Áp dụng vào game').onclick=()=>refresh({action:'approve',id:j.id})
  add(box,'button','Từ chối','alt').onclick=()=>refresh({action:'reject',id:j.id})
  }
- if(j.status==='done')add(box,'small',j.kind==='ai'?'.studio/'+j.id+'/approved.md':'Đã ghi Game/Assets/Core/Balance.cs lúc '+new Date(j.decided).toLocaleString('vi-VN'))
+ if(j.status==='done')add(box,'small',j.kind==='ai'?'.studio/'+j.id+'/approved.md':'Đã ghi '+(j.kind==='code'?'MealRule.cs':'Balance.cs')+' lúc '+new Date(j.decided).toLocaleString('vi-VN'))
+ if(j.status==='done'&&j.after)add(box,'button','Hoàn tác','alt').onclick=()=>{if(confirm('Khôi phục mã trước khi duyệt?'))refresh({action:'undo',id:j.id})}
  if(['blocked','rejected'].includes(j.status))add(box,'button','Điền lại để sửa','alt').onclick=()=>{
- const el=$(j.kind==='ai'?'goal':'limit');el.value=j.kind==='ai'?j.goal:j.limit;el.focus()}
+ const el=$(j.kind==='code'?'brief':j.kind==='ai'?'goal':'limit');el.value=j.kind==='balance'?j.limit:j.goal;el.focus()}
  }
  }catch(e){$('error').textContent=e.message}finally{if(body)busy=false}
 }
 $('test').onclick=()=>refresh({action:'new',kind:'balance',limit:Number($('limit').value)})
 $('send').onclick=()=>{if(confirm('Gửi yêu cầu và ngữ cảnh dự án cho Codex, dùng tối đa 5 lượt?'))refresh({action:'new',kind:'ai',goal:$('goal').value})}
+let moves='',candidate='',seq=0
+async function play(history,id){
+ const n=++seq
+ const buttons=document.querySelectorAll('#game button')
+ buttons.forEach(b=>b.disabled=true)
+ try{
+ const r=await fetch('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'play',history,id})})
+ const d=await r.json()
+ if(n!==seq)return
+ if(!r.ok)throw Error(d.error)
+ moves=history;candidate=id
+ $('mode').textContent=id?'Đề xuất · '+id.slice(0,8):'Bản hiện tại'
+ $('stats').textContent=''
+ ;['Giờ','Xu của Nam','Độ đói','Kho','Quỹ','Số bữa'].forEach((label,i)=>add(add($('stats'),'div',label),'strong',d.state[i]))
+ $('buy').textContent='Mua bữa · '+d.state[6]+' xu'
+ $('feedback').textContent=({ready:'Nam đang đói. Mua một phần để thử luật hiện tại.',ok:'Đã mua một phần.',poor:'Không đủ xu.',empty:'Hết hàng.',tick:'Cả làng đã sinh hoạt thêm một giờ.'})[d.state[7]]||'Luật không hợp lệ'
+ }catch(e){$('feedback').textContent=e.message}
+ finally{if(n===seq)buttons.forEach(b=>b.disabled=false)}
+}
+$('buy').onclick=()=>play(moves+'b',candidate)
+$('tick').onclick=()=>play(moves+'t',candidate)
+$('reset').onclick=()=>play('',candidate)
+$('home').onclick=()=>play('','')
+$('code').onclick=()=>{if(confirm('Gửi yêu cầu và ngữ cảnh cho Codex, tối đa 7 lượt?'))refresh({action:'new',kind:'code',goal:$('brief').value})}
+play('','')
 refresh();setInterval(()=>refresh(),2000)
 </script></html>

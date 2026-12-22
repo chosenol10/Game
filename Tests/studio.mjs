@@ -1,3 +1,5 @@
+import {develop,render} from '../Studio/code.mjs'
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {spawn} from 'node:child_process'
@@ -14,8 +16,22 @@ assert.match(await plan('test',async(role,t,c)=>{
 }),/Fixed/)
 assert.deepEqual(calls,['Director','Design','QA','Design','QA'])
 await assert.rejects(plan('test',async r=>r==='Director'?'Design':'REVISE'),/QA/)
+fs.mkdirSync('build',{recursive:true})
 const cwd=fs.mkdtempSync('build/studio-')
-for(const f of ['Studio','Game/Assets/Core','Tests/Smoke.cs']) fs.cpSync(f,cwd+'/'+f,{recursive:true})
+for(const f of ['Studio','Game/Assets/Core','Tests/Smoke.cs','Tests/Play.cs']) fs.cpSync(f,cwd+'/'+f,{recursive:true})
+assert.throws(()=>render({Price:'File.Read()',Relief:'40'}))
+const j={id:'candidate',kind:'code',steps:[],goal:'discount',status:'review'}
+const answersCode=['scope','cases','rules','{"Price":"3 ?","Relief":"50"}','{"Price":"coins < 5 ? 2 : 3","Relief":"50"}','PASS']
+await develop(j,cwd+'/draft',async(role,fn)=>{
+ const text=await fn()
+ j.steps.push({role,text})
+ return text
+},async()=>answersCode.shift())
+assert.ok(j.steps.some(s=>s.text.startsWith('FAIL')&&s.text.includes('CS')))
+const core=cwd+'/Game/Assets/Core/'
+j.hash=createHash('sha256').update([cwd+'/Tests/Smoke.cs',...fs.readdirSync(core).filter(f=>f.endsWith('.cs')).sort().map(f=>core+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n')).digest('hex')
+fs.mkdirSync(cwd+'/.studio')
+fs.writeFileSync(cwd+'/.studio/jobs.json',JSON.stringify([j]))
 const origin='http://127.0.0.1:4749'
 const start=async()=>{
  const p=spawn(process.execPath,['Studio/server.mjs'],{cwd,env:{...process.env,STUDIO_PORT:'4749'},stdio:['ignore','pipe','inherit']})
@@ -39,6 +55,15 @@ let p=await start()
 try{
  const html=await (await fetch(origin)).text()
  new Function(html.split('<script>')[1].split('</script>')[0])
+ const play=async(history,id)=>(await api({action:'play',history,id})).state
+ assert.deepEqual(await play('bb'),['0','4','0','18','506','2','3','ok'])
+ assert.equal((await play('bbb',j.id))[1],'2')
+ await api({action:'approve',id:j.id})
+ assert.equal((await play('bbb'))[1],'2')
+ await api({action:'undo',id:j.id})
+ assert.equal((await play('bbb'))[1],'1')
+ await api({action:'undo',id:j.id},400)
+ console.log('PASS C# compile repair, preview, approve, rollback')
  const req={action:'new',kind:'balance',limit:50}
  await api(req,400,'https://invalid.example')
  await api({...req,limit:0},400)
@@ -46,7 +71,7 @@ try{
  await api({...req,limit:initial===50?40:50})
  await api({...req,limit:45})
  await api({...req,limit:55})
- const [a,b,c]=await finish()
+ const [,a,b,c]=await finish()
  assert.equal(a.status,'review',a.error)
  assert.equal((await api()).current,initial)
  assert.equal((await api({action:'reject',id:b.id})).current,initial)
@@ -55,6 +80,6 @@ try{
  await api({action:'approve',id:c.id},400)
  p.kill();await once(p,'exit')
  p=await start()
- assert.deepEqual((await api()).jobs.map(j=>j.status),['done','rejected','review'])
+ assert.deepEqual((await api()).jobs.map(j=>j.status),['undone','done','rejected','blocked'])
  console.log('PASS routing, QA revision, blocked, local pipeline, approval, stale edits, restart')
 }finally{p.kill()}
