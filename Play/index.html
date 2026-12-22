@@ -14,8 +14,14 @@ footer,#prompt{left:50%;transform:translateX(-50%);bottom:16px;white-space:nowra
 #save{position:fixed;bottom:51px;right:14px;color:white;text-shadow:0 1px 4px #292916;font-size:12px;pointer-events:none}
 #toast{z-index:2}
 @media(max-width:760px){#bag{max-width:40%}#save{bottom:65px}#pack{top:112px}}
+.person,#social,#dialog{position:fixed;pointer-events:none;white-space:pre-line;background:#153830ec;color:#fff5cd;border-radius:14px;padding:6px 12px;box-shadow:0 2px 6px #1233}
+.person{transform:translate(-50%,-100%);font-size:12px}
+#social,#dialog{left:50%;transform:translateX(-50%);bottom:132px}
+#dialog{width:min(90%,440px);line-height:1.75;border:1px solid #ffd574;padding:16px 22px;bottom:80px}
+@media(max-width:850px){footer{white-space:normal;width:95%;text-align:center}#social{width:max-content;max-width:90%}}
 </style>
-<aside><small>LÀNG NHỎ　/　MÙA LÚA CHÍN</small><h2 id="task">Gặt ba bó lúa</h2><span id="hint">Đi theo dấu chỉ đường</span></aside>
+<div class="person" id="person0"></div><div class="person" id="person1"></div><div class="person" id="person2"></div>
+<div id="social" hidden></div><div id="dialog" hidden></div><aside><small>LÀNG NHỎ　/　MÙA LÚA CHÍN</small><h2 id="task">Gặt ba bó lúa</h2><span id="hint">Đi theo dấu chỉ đường</span></aside>
 <div id="bag"></div><div id="spot"></div><div id="toast"></div><div id="prompt" hidden></div>
-<div id="pack" hidden></div><div id="save"></div><footer><b>B</b> Túi　<b>F</b> Chặt cây　<b>WASD</b> Đi　 <b>Shift</b> Chạy　 <b>Space</b> Nhảy　 <b>Kéo chuột</b> Xoay　 <b>E</b> Tương tác　 <b>R</b> Về làng</footer>
+<div id="pack" hidden></div><div id="save"></div><footer><b>T</b> Trò chuyện　<b>B</b> Túi　<b>F</b> Chặt cây　<b>WASD</b> Đi　 <b>Shift</b> Chạy　 <b>Space</b> Nhảy　 <b>Kéo chuột</b> Xoay　 <b>E</b> Tương tác　 <b>R</b> Về làng</footer>
 <script src="vendor/three.min.js"></script><script src="rules.js"></script><script src="game.js"></script></html>

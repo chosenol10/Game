@@ -161,8 +161,9 @@ for(const batch of batches.values()){
  batch.forEach((m,i)=>{inst.setMatrixAt(i,m.matrixWorld);m.removeFromParent()})
  inst.castShadow=a.castShadow;inst.receiveShadow=true;scene.add(inst)
 }
-const hero=group(scene,0,.03,9.6),body=group(hero)
-const skin=0xf1ad76,shirt=0x17827c
+function character(x,z,shirt,hat){
+const hero=group(scene,x,.03,z),body=group(hero)
+const skin=0xf1ad76
 box(body,shirt,0,.89,0,.59,.68,.41)
 box(body,0x4c3029,0,1.49,0,.65,.55,.56)
 box(body,skin,0,1.42,-.1,.63,.48,.51)
@@ -179,8 +180,11 @@ for(const k of [-1,1]){
 box(body,0x904024,0,.92,.27,.53,.56,.22)
 box(body,0xe79b43,0,1.04,.4,.51,.24,.08)
 mesh(body,cylinder,0xeaa63c,0,1.72,0,.59,.084,.59)
-mesh(body,cylinder,0xffc758,0,1.84,0,.39,.23,.39)
+mesh(body,cylinder,hat,0,1.84,0,.39,.23,.39)
 mesh(body,cylinder,0xb54425,0,1.79,0,.405,.09,.405)
+return {hero,body,limbs}
+}
+const {hero,body,limbs}=character(0,9.6,0x17827c,0xffc758)
 const marker=mesh(scene,cone,0xffb300,0,2,0,.24,.42,.24)
 marker.rotation.z=Math.PI
 const keys=new Set(),pos=hero.position
@@ -239,8 +243,120 @@ function trade(code){
   coins-=2;apples++;note('+1 táo')
  }
 }
+// Routes run along the village lanes. Each stop gives the resident time to act.
+const villagers=[]
+let talking=null,contract=0
+function resident(name,job,color,hat,route){
+ const rig=character(route[0][0],route[0][1],color,hat)
+ rig.hero.scale.setScalar(.93)
+ rig.hero.rotation.y=Math.PI
+ villagers.push({...rig,name,job,route,index:0,wait:9,steps:0,cash:12,shifts:0,meals:0,met:false})
+}
+resident('Mai','Chủ sạp',0xb84545,0xffe2a4,[
+ [1.45,8.55,'Mở sạp'],[2.2,9.6,'Bán hàng'],[1.2,6],[1.2,2],[4,2,'Nghỉ chân'],[4,-3],[6,-3,'Ăn trưa'],[4,-3],[1.2,2],[1.2,6],[2.2,9.6,'Bán hàng']
+])
+resident('An','Thợ xay',0x3654a7,0x7996bd,[
+ [-1.35,6.4,'Nghỉ chân'],[-1.35,2],[-1.35,-8],[-4.2,-8.2,'Xay lúa'],[-1.35,-8],[-1.35,-3.5],[5.2,-3.5,'Ăn trưa'],[-1.35,-3.5],[-1.35,2]
+])
+resident('Lan','Nông dân',0x9570b9,0xe49e36,[
+ [-5,2.5,'Nghỉ chân'],[-5,5.5,'Chăm lúa'],[-5,2.5],[.3,2.5],[.3,-2.45],[7.8,-2.45,'Ăn trưa'],[.3,-2.45],[.3,2.5]
+])
+function nearestPerson(){
+ let best=null,range=2.55
+ for(const v of villagers){
+  const p=v.hero.position,d=Math.hypot(pos.x-p.x,pos.z-p.z)
+  if(d<range){best=v;range=d}
+ }
+ return best
+}
+function advanceResident(v,dt){
+ const p=v.hero.position
+ const [x,z,action]=v.route[v.index]
+ const d=Math.hypot(x-p.x,z-p.z)
+ let swing=0,working=false
+ if(v===talking){
+  v.hero.rotation.y=Math.atan2(p.x-pos.x,p.z-pos.z)
+  v.state='Trò chuyện'
+ }else if(v.wait>0){
+  v.wait=Math.max(0,v.wait-dt)
+  v.state=action
+  working=['Xay lúa','Chăm lúa','Bán hàng'].includes(action)
+  if(!v.wait){
+   if(working){v.cash+=3;v.shifts++}
+   if(action==='Ăn trưa'&&v.cash>=3){v.cash-=3;v.meals++}
+   v.index=(v.index+1)%v.route.length
+  }
+ }else if(d>.001){
+  const f=Math.min(1,dt*1.65/d)
+  v.hero.rotation.y=Math.atan2(p.x-x,p.z-z)
+  p.x+=(x-p.x)*f;p.z+=(z-p.z)*f
+  v.steps+=dt*8;swing=.56*Math.sin(v.steps);v.state='Đang đi'
+ }else if(action)v.wait=action==='Nghỉ chân'?4:8
+ else v.index=(v.index+1)%v.route.length
+ for(const {k,arm,leg} of v.limbs){
+  leg.rotation.x=k*swing
+  arm.rotation.x=working?.84+.48*Math.sin(time*5+k):v.state==='Ăn trưa'?1.2:-k*swing
+ }
+ v.body.position.y=working?.06*Math.sin(time*5):Math.abs(swing)*.09
+}
+function speak(){
+ talking=nearestPerson()
+ if(!talking){note('Lại gần dân làng để nói chuyện');return}
+ keys.clear();opened=false
+ const v=talking
+ const hi=v.met?'Gặp lại bạn rồi! ':'Chào bạn! '
+ v.met=true
+ const line=v===villagers[0]?
+  (contract===2?'Cảm ơn bạn đã mang gỗ. Sạp của mình chắc chắn hơn rồi.':
+   contract===0?'Mình cần 2 gỗ sửa sạp. Bạn giúp mình nhé? Mình trả 6 xu.':
+   logs>=2?'Bạn mang đủ gỗ rồi. Giao cho mình nhé?':'Dùng F cạnh thân cây, rồi mang 2 gỗ về cho mình nhé.') :
+  v===villagers[1]?(stage===3?'Đủ ba bó rồi, tới cối xay bấm E để bán lấy 6 xu.':'Mình xay lúa ở cối xay. Đi theo đường đất về phía cánh quạt nhé.') :
+  (stage<3?'Ở ruộng có lúa chín. Tìm dấu vàng và bấm E để gặt từng bó.':'Gặt xong nhớ ghé quán mái đỏ ăn một bữa nhé!')
+ $('dialog').textContent=v.name+' · '+v.job+'\n'+hi+line+'\n'+
+  (v===villagers[0]&&contract<2?(contract===0?'Y  Nhận việc     ':logs>=2?'Y  Giao 2 gỗ     ':''):'')+'T / Esc  Đóng'
+}
+function dialogueKey(code){
+ if(code==='KeyY'&&talking===villagers[0]){
+  if(contract===0){contract=1;note('Đã nhận việc · Tìm 2 gỗ cho Mai')}
+  else if(contract===1&&logs>=2){
+   contract=2;logs-=2;coins+=6;talking.cash-=6;note('Đã sửa sạp · +6 xu')
+  }else return
+ }else if(!['KeyT','Escape'].includes(code))return
+ talking=null;save()
+}
+function villageFrame(dt){
+ for(const [i,v] of villagers.entries()){
+  advanceResident(v,dt)
+  const p=v.hero.position,tag=$('person'+i)
+  vector.copy(p);vector.y+=2.07;vector.project(cam)
+  tag.hidden=!!talking||p.distanceTo(pos)>11||vector.z>1||vector.z< -1||Math.abs(vector.x)>.85||Math.abs(vector.y)>.78
+  if(!tag.hidden){
+   tag.style.left=(50+50*vector.x)+'%';tag.style.top=(50-50*vector.y)+'%'
+   tag.textContent=v.name+' · '+v.state
+  }
+ }
+ const who=nearestPerson()
+ $('dialog').hidden=!talking
+ $('social').hidden=!!talking||(!who&&contract!==1)
+ $('social').textContent=(who?'T  Nói chuyện với '+who.name+'   ':'')+
+   (contract===1?'Gỗ cho Mai '+Math.min(2,logs)+'/2 · '+Math.ceil(pos.distanceTo(villagers[0].hero.position))+' m':'')
+ if(talking){$('pack').hidden=true;$('prompt').hidden=true}
+}
+function remember(){
+ return villagers.map(v=>({x:v.hero.position.x,z:v.hero.position.z,index:v.index,wait:v.wait,cash:v.cash,met:v.met,shifts:v.shifts,meals:v.meals}))
+}
+function recall(a){
+ if([0,1,2].includes(a.contract))contract=a.contract
+ for(const [i,v] of villagers.entries()){
+  const s=a.people?.[i]
+  if(!s||!v.route[s.index]||![s.index,s.cash,s.shifts,s.meals].every(n=>Number.isSafeInteger(n)&&n>=0)||
+   ![s.x,s.z,s.wait].every(Number.isFinite)||s.wait<0||s.wait>10||!walk(s.x,s.z))continue
+  v.hero.position.set(s.x,.03,s.z)
+  for(const k of ['index','wait','cash','shifts','meals','met'])v[k]=s[k]
+ }
+}
 function save(){
- const data=JSON.stringify({coins,hunger,food,stage,round,logs,apples,x:pos.x,z:pos.z,yaw,cut:forest.map(t=>t.cut)})
+ const data=JSON.stringify({contract,people:remember(),coins,hunger,food,stage,round,logs,apples,x:pos.x,z:pos.z,yaw,cut:forest.map(t=>t.cut)})
  if(data===lastSave)return
  try{localStorage.setItem(storeKey,data);lastSave=data;$('save').textContent='✓ Đã lưu'}
  catch{$('save').textContent='Không lưu được trên trình duyệt này'}
@@ -256,6 +372,7 @@ function restore(){
   pos.set(a.x,.03,a.z);count=stage===4?0:stage
   crops.forEach((g,i)=>g.scale.y=i<stage?.17:1)
   forest.forEach((t,i)=>fell(t,a.cut[i]))
+  recall(a)
   note('Đã tiếp tục vụ '+(round+1))
  }catch{}
 }
@@ -263,6 +380,8 @@ function reset(){pos.set(0,.03,9.6);speedY=0;yaw=0;pitch=.32;hero.rotation.y=0}
 onkeydown=e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(e.code==='Space')e.preventDefault()
+ if(talking){if(!e.repeat)dialogueKey(e.code);return}
+ if(e.code==='KeyT'){if(!e.repeat){speak();save()}return}
  keys.add(e.code)
  if(e.repeat)return
  if(e.code==='KeyB')opened=!opened
@@ -340,6 +459,7 @@ function frame(dt){
  if(market()){$('prompt').hidden=false;set('prompt','1　Bán gỗ　·　2　Mua táo')}
  $('pack').hidden=!opened&&!market()
  set('pack',(market()?'SẠP ĐẦU LÀNG':'TÚI ĐỒ')+'\n'+logs+' gỗ　·　'+apples+' táo　·　'+count+' lúa\n3　Ăn táo · giảm 20 đói\n'+(market()?'1　Bán hết gỗ · 2 xu/gỗ\n2　Mua táo · 2 xu':'Sạp xanh bên phải điểm xuất phát'))
+ villageFrame(dt)
  if(time>saveTime){save();saveTime=time+1}
  if(time>notice)set('toast','')
  renderer.render(scene,cam)

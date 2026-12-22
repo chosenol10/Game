@@ -1,4 +1,4 @@
-# Mùa lúa chín · 0.5
+# Mùa lúa chín · 0.6
 
 Mở **index.html** trong trình duyệt máy tính có WebGL. Không cần máy chủ, npm hay kết nối mạng. Bản này dùng luật mặc định của làng.
 
@@ -12,3 +12,9 @@ Mở **index.html** trong trình duyệt máy tính có WebGL. Không cần máy
 Kiểm thử bằng **node Tests/village3d.cjs**. Bài thử chạy cảnh và lệnh bàn phím với phần vẽ được thay thế, không kiểm tra GPU. Mô hình dựng bằng hình học trong game.js. Three.js 0.160.0 có giấy phép MIT trong vendor/LICENSE.
 
 B mở túi. Đến sát cây trong làng, bấm F nhận 2 gỗ. Cây mọc lại sau mỗi vụ. Bấm R về làng, đi sang phải tới sạp xanh. Phím 1 bán toàn bộ gỗ với giá 2 xu mỗi gỗ, phím 2 mua một táo giá 2 xu. Bấm 3 ở bất cứ đâu để ăn táo và giảm 20 điểm đói.
+
+## Dân làng 0.6
+
+Lại gần Mai ở sạp xanh, An ở cối xay hoặc Lan ngoài ruộng. Bấm T để nói chuyện, T hoặc Esc để rời đi. Họ di chuyển theo lộ trình định sẵn, nhận lương khi xong ca và trả tiền ăn. Hội thoại theo tình huống, không cần mạng.
+
+Mai mặc áo đỏ. Bấm T rồi Y để nhận việc, chặt cây bằng F và mang 2 gỗ về cho Mai. Bấm T rồi Y để nhận 6 xu một lần. Đừng bán gỗ bằng phím 1 trước khi giao. Vị trí, nhiệm vụ và trạng thái dân làng lưu cùng lượt chơi cũ. Dùng đúng địa chỉ và trình duyệt trước đó.

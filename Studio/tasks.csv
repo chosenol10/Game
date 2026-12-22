@@ -9,3 +9,4 @@ T07,QA,done,"Thử hai NPC tranh suất ăn cuối, chỉ một giao dịch thà
 T08,Knowledge,backlog,"Ghi hướng dẫn mở Unity và kết quả thử trên máy thật"
 T09,Developer,review,"Bản 3D ngoại tuyến gặt lúa, bán và ăn cơm. Xem Play/README.md và Tests/village3d.cjs"
 T10,Developer,review,"Túi, chặt cây, sạp đầu làng và tự lưu. Đã thử Tests/village3d.cjs và mở lại tại sạp."
+T11,AI,review,"Ba cư dân, hội thoại và giao gỗ. Đã thử trên WebGL và Tests/village3d.cjs."
