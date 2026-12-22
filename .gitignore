@@ -1,0 +1,11 @@
+build/
+Game/[Ll]ibrary/
+Game/[Tt]emp/
+Game/[Oo]bj/
+Game/Logs/
+Game/UserSettings/
+Game/Builds/
+*.csproj
+*.sln
+.vs/
+.env*

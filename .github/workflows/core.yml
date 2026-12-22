@@ -1,0 +1,11 @@
+name: Village simulation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./test.ps1
+        shell: pwsh
