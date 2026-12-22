@@ -1,4 +1,4 @@
-# Làng nhỏ · Mùa lúa chín 0.4
+# Làng nhỏ · Mùa lúa chín 0.5
 
 **Chơi ngay trên máy tính** — tải hoặc clone kho rồi mở [Play/index.html](Play/index.html) bằng trình duyệt. Đi WASD tới ruộng, bấm E gặt lúa, bán ở cối xay rồi ăn cơm. [Điều khiển và đóng gói ngoại tuyến](Play/README.md).
 

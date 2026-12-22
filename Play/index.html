@@ -10,8 +10,12 @@ footer,#prompt{left:50%;transform:translateX(-50%);bottom:16px;white-space:nowra
 #spot{position:fixed;transform:translate(-50%,-100%);padding:5px 12px;background:#fff6d6;color:#254435;border-radius:16px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 4px #0002}
 #toast{position:fixed;left:50%;top:23%;transform:translateX(-50%);font-size:21px;text-shadow:0 2px 6px #123;pointer-events:none}
 @media(max-width:760px){aside,#bag{padding:9px;font-size:12px;top:6px;left:6px}#bag{left:auto;right:6px;flex-direction:column;gap:3px}footer{font-size:10px;max-width:96%;white-space:normal;text-align:center}h2{font-size:16px}}
+#pack{position:fixed;right:18px;top:95px;background:#16382ff5;padding:20px;border-radius:18px;white-space:pre-line;line-height:1.9;border:1px solid #e5c67e;pointer-events:none}
+#save{position:fixed;bottom:51px;right:14px;color:white;text-shadow:0 1px 4px #292916;font-size:12px;pointer-events:none}
+#toast{z-index:2}
+@media(max-width:760px){#bag{max-width:40%}#save{bottom:65px}#pack{top:112px}}
 </style>
 <aside><small>LÀNG NHỎ　/　MÙA LÚA CHÍN</small><h2 id="task">Gặt ba bó lúa</h2><span id="hint">Đi theo dấu chỉ đường</span></aside>
 <div id="bag"></div><div id="spot"></div><div id="toast"></div><div id="prompt" hidden></div>
-<footer><b>WASD</b> Đi　 <b>Shift</b> Chạy　 <b>Space</b> Nhảy　 <b>Kéo chuột</b> Xoay　 <b>E</b> Tương tác　 <b>R</b> Về làng</footer>
+<div id="pack" hidden></div><div id="save"></div><footer><b>B</b> Túi　<b>F</b> Chặt cây　<b>WASD</b> Đi　 <b>Shift</b> Chạy　 <b>Space</b> Nhảy　 <b>Kéo chuột</b> Xoay　 <b>E</b> Tương tác　 <b>R</b> Về làng</footer>
 <script src="vendor/three.min.js"></script><script src="rules.js"></script><script src="game.js"></script></html>

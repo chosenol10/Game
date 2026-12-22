@@ -53,6 +53,7 @@ for(let i=0;i<32;i++){
  ball(scene,i%2?0x72a78a:0x519987,Math.sin(a)*r,-2,Math.cos(a)*r,16,7+rand()*13,16).castShadow=false
  if(i%2===0)for(let k=-1;k<=1;k++)ball(scene,0xffffff,Math.sin(a)*42+k*3,12+rand()*3,Math.cos(a)*42,5,2.2,3).castShadow=false
 }
+const forest=[]
 function tree(x,z,s){
  const g=group(scene,x,0,z);g.scale.setScalar(s)
  mesh(g,cylinder,wood,0,1,0,.28,2,.28)
@@ -61,6 +62,10 @@ function tree(x,z,s){
  ball(g,c,-.93,2.16,.17,1,1.13,1)
  ball(g,c===0x4b984e?0x81b843:0xf6bd43,.66,2.98,.32,1.08,1.22,1.08)
  block(x,z,.7*s,.7*s,3.8*s)
+ if(Math.abs(x)<=21&&Math.abs(z)<20){
+  g.userData.harvest=true
+  forest.push({g,x,z,wall:walls.at(-1),cut:false})
+ }
 }
 for(let i=0;i<66;i++){
  const a=i*2.4,r=22+rand()*12,x=Math.cos(a)*r,z=Math.sin(a)*r
@@ -131,11 +136,22 @@ for(let i=0;i<310;i++){
  const b=ball(scene,i%4===0?0xfff9c2:i%5===0?0xff9068:0x699e43,x,.12,z,.13,.19,.13)
  b.castShadow=false
 }
+// A roadside stall facing the village road.
+const stall=group(scene,3.6,0,9.6)
+box(stall,wood,0,.52,0,1.2,1,2.7)
+for(const k of [-1,1])box(stall,wood,.4,1.55,k*1.21,.12,2.5,.12)
+for(let i=-3;i<=3;i++){
+ const color=i%2?0x318c88:0xffefbb
+ box(stall,color,0,2.47,i*.43,2,.13,.44).rotation.z=.16
+ box(stall,color,-.93,2.18,i*.43,.12,.26,.44)
+ ball(stall,i<0?0xda4c25:0xffbc35,0,1.2,i*.35,.23,.26,.23)
+}
+block(3.6,9.6,1.25,2.7,2.6)
 // Batch static village meshes. Crops and sails stay independent.
 const batches=new Map()
 scene.updateMatrixWorld(true)
 scene.traverse(m=>{
- if(!m.isMesh||crops.includes(m.parent)||m.parent.parent===sails)return
+ if(!m.isMesh||m.parent.userData.harvest||crops.includes(m.parent)||m.parent.parent===sails)return
  const key=[m.material.id,m.geometry.id,m.castShadow].join('/')
  if(!batches.has(key))batches.set(key,[])
  batches.get(key).push(m)
@@ -188,8 +204,60 @@ function interact(){
    coins-=price;food--;hunger=Math.max(0,hunger-relief);round++
    note('Xong vụ '+round+' · Đã ăn cơm!')
   }else note('Chưa mua được cơm · Về ruộng làm thêm')
+  forest.forEach(t=>fell(t,false))
   stage=0;crops.forEach(g=>g.scale.y=1)
  }
+}
+let logs=0,apples=0,opened=false,lastSave='',saveTime=0
+const storeKey='lang-nho-harvest-05'
+const market=()=>Math.hypot(pos.x-3.6,pos.z-9.6)<2.45
+const nearby=()=>forest.find(t=>!t.cut&&Math.hypot(pos.x-t.x,pos.z-t.z)<2.1)
+function fell(t,cut){
+ t.cut=cut;t.wall.height=cut?.32:3.8*t.g.scale.x
+ t.g.children.forEach((m,i)=>{if(i)m.visible=!cut})
+ const trunk=t.g.children[0]
+ trunk.scale.y=cut?.32:2;trunk.position.y=trunk.scale.y/2
+}
+function chop(){
+ const t=nearby()
+ if(!t){note('Đến gần một thân cây');return}
+ fell(t,true);logs+=2;hunger=Math.min(100,hunger+5)
+ hero.rotation.y=Math.atan2(pos.x-t.x,pos.z-t.z)
+ note('+2 gỗ · Bán tại sạp xanh cạnh điểm xuất phát')
+}
+function trade(code){
+ if(code==='Digit3'){
+  if(!apples||!hunger){note('Cần có táo và đang đói');return}
+  apples--;hunger=Math.max(0,hunger-20);note('Đã ăn táo');return
+ }
+ if(!market()){note('Đến sạp xanh cạnh điểm xuất phát');return}
+ if(code==='Digit1'){
+  if(!logs){note('Chưa có gỗ');return}
+  note('Bán gỗ · +'+logs*2+' xu');coins+=logs*2;logs=0
+ }else if(code==='Digit2'){
+  if(coins<2){note('Không đủ xu');return}
+  coins-=2;apples++;note('+1 táo')
+ }
+}
+function save(){
+ const data=JSON.stringify({coins,hunger,food,stage,round,logs,apples,x:pos.x,z:pos.z,yaw,cut:forest.map(t=>t.cut)})
+ if(data===lastSave)return
+ try{localStorage.setItem(storeKey,data);lastSave=data;$('save').textContent='✓ Đã lưu'}
+ catch{$('save').textContent='Không lưu được trên trình duyệt này'}
+}
+function restore(){
+ try{
+  const a=JSON.parse(localStorage.getItem(storeKey))
+  if(!a)return
+  if(![a.coins,a.hunger,a.food,a.stage,a.round,a.logs,a.apples].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    a.hunger>100||a.stage>4||!Number.isFinite(a.yaw)||!walk(a.x,a.z)||!Array.isArray(a.cut)||
+    a.cut.length!==forest.length||a.cut.some(c=>typeof c!=='boolean'))return
+  ;({coins,hunger,food,stage,round,logs,apples,yaw}=a)
+  pos.set(a.x,.03,a.z);count=stage===4?0:stage
+  crops.forEach((g,i)=>g.scale.y=i<stage?.17:1)
+  forest.forEach((t,i)=>fell(t,a.cut[i]))
+  note('Đã tiếp tục vụ '+(round+1))
+ }catch{}
 }
 function reset(){pos.set(0,.03,9.6);speedY=0;yaw=0;pitch=.32;hero.rotation.y=0}
 onkeydown=e=>{
@@ -197,8 +265,12 @@ onkeydown=e=>{
  if(e.code==='Space')e.preventDefault()
  keys.add(e.code)
  if(e.repeat)return
+ if(e.code==='KeyB')opened=!opened
+ if(e.code==='KeyF')chop()
+ if(['Digit1','Digit2','Digit3'].includes(e.code))trade(e.code)
  if(e.code==='KeyE')interact()
  if(e.code==='KeyR')reset()
+ save()
  if(e.code==='Space'&&pos.y<=.031)speedY=6.2
 }
 onkeyup=e=>keys.delete(e.code)
@@ -263,9 +335,17 @@ function frame(dt){
  $('spot').style.left=(50+vector.x*50)+'%';$('spot').style.top=(50-vector.y*50)+'%'
  set('spot',label()+'　'+meters+' m')
  $('prompt').hidden=!near;set('prompt','E　'+label())
+ const t=nearby()
+ if(!near&&t){$('prompt').hidden=false;set('prompt','F　Chặt cây · +2 gỗ')}
+ if(market()){$('prompt').hidden=false;set('prompt','1　Bán gỗ　·　2　Mua táo')}
+ $('pack').hidden=!opened&&!market()
+ set('pack',(market()?'SẠP ĐẦU LÀNG':'TÚI ĐỒ')+'\n'+logs+' gỗ　·　'+apples+' táo　·　'+count+' lúa\n3　Ăn táo · giảm 20 đói\n'+(market()?'1　Bán hết gỗ · 2 xu/gỗ\n2　Mua táo · 2 xu':'Sạp xanh bên phải điểm xuất phát'))
+ if(time>saveTime){save();saveTime=time+1}
  if(time>notice)set('toast','')
  renderer.render(scene,cam)
 }
 let last=performance.now()
 function loop(now){frame(Math.min(.06,(now-last)/1000));last=now;requestAnimationFrame(loop)}
+restore()
+if(typeof window!=='undefined')window.addEventListener('pagehide',save)
 loop(last)
