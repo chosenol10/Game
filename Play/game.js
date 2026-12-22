@@ -169,6 +169,9 @@ box(body,0x4c3029,0,1.49,0,.65,.55,.56)
 box(body,skin,0,1.42,-.1,.63,.48,.51)
 const limbs=[]
 for(const k of [-1,1]){
+ box(body,0xff9173,k*.21,1.35,-.365,.08,.044,.016)
+ box(body,0x52372b,k*.146,1.50,-.366,.115,.025,.022)
+ box(body,0xf4cf81,k*.215,1.02,-.218,.068,.31,.024)
  box(body,0x2b2423,k*.14,1.42,-.366,.052,.086,.03)
  const leg=group(body,k*.16,.62,0),arm=group(body,k*.4,1.16,0)
  box(leg,0x284359,0,-.27,0,.25,.51,.31)
@@ -177,8 +180,11 @@ for(const k of [-1,1]){
  box(arm,skin,0,-.4,0,.19,.25,.26)
  limbs.push({k,leg,arm})
 }
+box(body,0x934330,0,1.31,-.365,.102,.026,.02)
+box(body,0xffc655,0,1.155,0,.62,.088,.46)
 box(body,0x904024,0,.92,.27,.53,.56,.22)
 box(body,0xe79b43,0,1.04,.4,.51,.24,.08)
+box(body,0xffd763,0,1.01,.456,.14,.15,.04)
 mesh(body,cylinder,0xeaa63c,0,1.72,0,.59,.084,.59)
 mesh(body,cylinder,hat,0,1.84,0,.39,.23,.39)
 mesh(body,cylinder,0xb54425,0,1.79,0,.405,.09,.405)
@@ -222,12 +228,124 @@ function fell(t,cut){
  const trunk=t.g.children[0]
  trunk.scale.y=cut?.32:2;trunk.position.y=trunk.scale.y/2
 }
+// Tools are mounted on the hand. The float and fishing line use world coordinates.
+const hand=limbs[1].arm
+const axe=group(hand,0,-.49,0)
+box(axe,0x74432b,0,-.24,0,.082,.89,.082)
+box(axe,0x465969,0,-.59,-.06,.14,.24,.34)
+box(axe,0xcdded9,0,-.59,-.24,.15,.34,.08)
+const rod=group(hand,0,-.45,0)
+box(rod,0x955428,0,-1.16,0,.052,2.66,.052)
+for(let i=0;i<4;i++)box(rod,0xffd570,0,-.3-i*.69,0,.069,.065,.069)
+const tip=group(rod,0,-2.48,0)
+const cork=group(scene)
+ball(cork,0xff4724,0,.1,0,.12,.22,.12)
+ball(cork,0xffffe5,0,.02,0,.13,.09,.13)
+const ripple=mesh(cork,new T.RingGeometry(.92,1,32),0xd6fff7,0,.005,0,1,1,1)
+ripple.rotation.x=-Math.PI/2
+const thread=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:0xfff9dd}))
+thread.frustumCulled=false;scene.add(thread)
+const catchModel=group(scene)
+ball(catchModel,0x288884,0,0,0,.18,.25,.46)
+ball(catchModel,0xffbc49,0,0,.48,.09,.24,.18)
+ball(catchModel,0xffdc89,0,-.1,-.04,.175,.15,.34)
+for(const side of [-1,1])ball(catchModel,dark,.115,.06,-.26,.05,.05,.05)
+const shoal=[]
+for(let i=0;i<15;i++){
+ const g=group(scene,13+(i%4),.012,i*2.45-17)
+ ball(g,i%3?0x37848c:0xe6a744,0,0,0,.105,.055,.32)
+ ball(g,0x34878a,0,0,.31,.14,.03,.105)
+ shoal.push(g)
+}
+for(const bank of [11.9,17.1])for(let i=0;i<43;i++){
+ const z=i*.91-19
+ if(Math.abs(z-2)<2||i%5===0)continue
+ ball(scene,0x798c79,bank,.04,z,.18,.17,.28)
+ const reed=box(scene,0x548342,bank,.25,z+.21,.07,.63,.07)
+ reed.rotation.z=Math.sin(i)*.52
+}
+let fish=0,cast=null,cutting=null,guide=false
+const bankSide=()=>Math.abs(pos.z-2)>2.1?(pos.x>=9.6&&pos.x<=11.8?1:pos.x>=17.2&&pos.x<=19.4?-1:0):0
+function angleTo(x,z){
+ const a=Math.atan2(x-pos.x,pos.z-z)+yaw
+ return ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/Math.PI)%8+8)%8]
+}
+function endCast(msg){
+ yaw=cast.yaw;pitch=cast.pitch;cast=null;note(msg);save()
+}
+function fishing(){
+ if(cast){
+  if(cast.caught)return
+  if(time<cast.bite){endCast('Kéo quá sớm · C thử lại');return}
+  if(time>cast.bite+2){endCast('Cá tuột rồi');return}
+  cast.caught=time;fish++;hunger=Math.min(100,hunger+2)
+  note('+1 cá · Bán ở sạp xanh giá 4 xu');save();return
+ }
+ const side=bankSide()
+ if(!side){
+  guide=!guide
+  note(guide?'Đi đến bờ sông, tránh lan can cầu':'Đã ẩn chỉ đường')
+  return
+ }
+ if(pos.y>.04)return
+ guide=false;opened=false;keys.clear()
+ cast={side,yaw,pitch,start:time,bite:time+2.5+Math.random()*2}
+ yaw=-side*1.08;pitch=.43;hero.rotation.y=-side*Math.PI/2
+}
+function toolsFrame(){
+ for(const [i,g] of shoal.entries()){
+  g.position.z=i*2.45-17+Math.sin(time*.53+i)*1.6
+  g.rotation.y=Math.cos(time*.53+i)>0?Math.PI:0
+ }
+ axe.visible=!!cutting
+ rod.visible=cork.visible=thread.visible=!!cast
+ catchModel.visible=false
+ body.rotation.x=0
+ if(cutting){
+  const age=time-cutting.start
+  const a=Math.min(1,age/.73)
+  hand.rotation.x=1.1+1.68*Math.sin(Math.PI*Math.min(1,a*1.6))
+  body.rotation.x=-.26*a
+  const tree=cutting.tree
+  if(age>.46&&!tree.cut){
+   fell(tree,true);logs+=2;hunger=Math.min(100,hunger+5)
+   note('+2 gỗ · Sạp xanh thu mua gỗ');save()
+  }
+  if(age>.76)cutting=null
+ }
+ if(!cast)return
+ const a=time-cast.start,hooked=cast.caught!==undefined
+ const reel=hooked?Math.min(1,(time-cast.caught)/.86):0
+ if(reel>=1||(!hooked&&time>cast.bite+2)){
+  endCast(hooked?'Đã cất cá vào túi':'Cá đã thoát · C thử lại')
+  return
+ }
+ hand.rotation.x=1.83+1.15*Math.max(0,1-a*2)+reel*.65
+ const flight=Math.min(1,a/1.05)
+ const x=14.5+cast.side*.55,z=pos.z+.32*cast.side
+ cork.position.set(pos.x+(x-pos.x)*flight*(1-reel),.03+Math.sin(a*5)*.025+(1-flight)*1.6+Math.sin(flight*Math.PI)*1.65+reel*1.4,z)
+ if(time>=cast.bite&&!hooked)cork.position.y+=.15*Math.sin(time*22)
+ ripple.visible=flight===1&&!hooked
+ ripple.scale.setScalar(.25+(a%1)*.53)
+ if(hooked){
+  catchModel.visible=true;catchModel.position.copy(cork.position)
+  catchModel.position.y+=Math.sin(reel*Math.PI)*1.35
+  catchModel.rotation.z=Math.sin(time*20)*.55
+  catchModel.rotation.x=1.25
+ }
+ const p=tip.getWorldPosition(vector)
+ const attr=thread.geometry.attributes.position
+ attr.setXYZ(0,p.x,p.y,p.z)
+ const end=hooked?catchModel.position:cork.position
+ attr.setXYZ(1,end.x,end.y,end.z);attr.needsUpdate=true
+}
 function chop(){
  const t=nearby()
  if(!t){note('Đến gần một thân cây');return}
- fell(t,true);logs+=2;hunger=Math.min(100,hunger+5)
+ if(pos.y>.04)return
+ keys.clear();cutting={tree:t,start:time}
  hero.rotation.y=Math.atan2(pos.x-t.x,pos.z-t.z)
- note('+2 gỗ · Bán tại sạp xanh cạnh điểm xuất phát')
+
 }
 function trade(code){
  if(code==='Digit3'){
@@ -235,6 +353,10 @@ function trade(code){
   apples--;hunger=Math.max(0,hunger-20);note('Đã ăn táo');return
  }
  if(!market()){note('Đến sạp xanh cạnh điểm xuất phát');return}
+ if(code==='Digit4'){
+  if(!fish){note('Chưa có cá · Bấm C để tìm sông');return}
+  note('Bán cá · +'+fish*4+' xu');coins+=fish*4;fish=0;return
+ }
  if(code==='Digit1'){
   if(!logs){note('Chưa có gỗ');return}
   note('Bán gỗ · +'+logs*2+' xu');coins+=logs*2;logs=0
@@ -356,7 +478,7 @@ function recall(a){
  }
 }
 function save(){
- const data=JSON.stringify({contract,people:remember(),coins,hunger,food,stage,round,logs,apples,x:pos.x,z:pos.z,yaw,cut:forest.map(t=>t.cut)})
+ const data=JSON.stringify({fish,contract,people:remember(),coins,hunger,food,stage,round,logs,apples,x:pos.x,z:pos.z,yaw,cut:forest.map(t=>t.cut)})
  if(data===lastSave)return
  try{localStorage.setItem(storeKey,data);lastSave=data;$('save').textContent='✓ Đã lưu'}
  catch{$('save').textContent='Không lưu được trên trình duyệt này'}
@@ -372,6 +494,7 @@ function restore(){
   pos.set(a.x,.03,a.z);count=stage===4?0:stage
   crops.forEach((g,i)=>g.scale.y=i<stage?.17:1)
   forest.forEach((t,i)=>fell(t,a.cut[i]))
+  fish=Number.isSafeInteger(a.fish)&&a.fish>=0?a.fish:0
   recall(a)
   note('Đã tiếp tục vụ '+(round+1))
  }catch{}
@@ -381,12 +504,16 @@ onkeydown=e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(e.code==='Space')e.preventDefault()
  if(talking){if(!e.repeat)dialogueKey(e.code);return}
+ if(cutting)return
+ if(cast&&e.code==='Escape'){endCast('Đã thu cần');return}
+ if(e.code==='KeyC'){if(!e.repeat)fishing();return}
+ if(cast)return
  if(e.code==='KeyT'){if(!e.repeat){speak();save()}return}
  keys.add(e.code)
  if(e.repeat)return
  if(e.code==='KeyB')opened=!opened
  if(e.code==='KeyF')chop()
- if(['Digit1','Digit2','Digit3'].includes(e.code))trade(e.code)
+ if(['Digit1','Digit2','Digit3','Digit4'].includes(e.code))trade(e.code)
  if(e.code==='KeyE')interact()
  if(e.code==='KeyR')reset()
  save()
@@ -398,7 +525,7 @@ const canvas=renderer.domElement
 canvas.onpointerdown=e=>{drag=true;canvas.setPointerCapture(e.pointerId)}
 canvas.onlostpointercapture=canvas.onpointerup=()=>drag=false
 canvas.onpointermove=e=>{
- if(drag){yaw-=e.movementX*.006;pitch=T.MathUtils.clamp(pitch+e.movementY*.005,.12,1.1)}
+ if(drag&&!cast){yaw-=e.movementX*.006;pitch=T.MathUtils.clamp(pitch+e.movementY*.005,.12,1.1)}
 }
 canvas.onwheel=e=>zoom=T.MathUtils.clamp(zoom+e.deltaY*.004,3,10)
 function clear(x,z,pad=.32,y=0){
@@ -429,6 +556,7 @@ function frame(dt){
   leg.rotation.x=k*swing;arm.rotation.x=-k*swing
  }
  body.position.y=Math.abs(swing)*.11
+ toolsFrame()
  aim.copy(pos);aim.y+=1.08
  offset.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
  let length=zoom
@@ -458,8 +586,24 @@ function frame(dt){
  if(!near&&t){$('prompt').hidden=false;set('prompt','F　Chặt cây · +2 gỗ')}
  if(market()){$('prompt').hidden=false;set('prompt','1　Bán gỗ　·　2　Mua táo')}
  $('pack').hidden=!opened&&!market()
- set('pack',(market()?'SẠP ĐẦU LÀNG':'TÚI ĐỒ')+'\n'+logs+' gỗ　·　'+apples+' táo　·　'+count+' lúa\n3　Ăn táo · giảm 20 đói\n'+(market()?'1　Bán hết gỗ · 2 xu/gỗ\n2　Mua táo · 2 xu':'Sạp xanh bên phải điểm xuất phát'))
+ set('pack',(market()?'SẠP ĐẦU LÀNG':'TÚI ĐỒ')+'\n'+logs+' gỗ　·　'+apples+' táo　·　'+count+' lúa　·　'+fish+' cá\n3　Ăn táo · giảm 20 đói\n'+(market()?'1　Bán hết gỗ · 2 xu/gỗ\n2　Mua táo · 2 xu\n4　Bán hết cá · 4 xu/con':'Sạp xanh bên phải điểm xuất phát'))
  villageFrame(dt)
+ if(!talking){
+  if(guide||bankSide()||cast){
+   $('prompt').hidden=false
+   let msg='C　Thả câu'
+   if(!bankSide()){
+    const bx=pos.x>14.5?18:11,bz=pos.z>2?6:-2
+    msg='Bờ sông '+angleTo(bx,bz)+' '+Math.ceil(Math.hypot(pos.x-bx,pos.z-bz))+' m · C ẩn'
+   }
+   if(cast){
+    msg=cast.caught?'Đang thu cá…':time<cast.bite?'Chờ cá cắn…　Esc thu cần':'C　Kéo ngay!　'+(cast.bite+2-time).toFixed(1)+' s'
+    $('spot').hidden=true
+   }
+   set('prompt',msg)
+  }
+  if(cutting){$('prompt').hidden=false;set('prompt','Đang chặt cây…')}
+ }
  if(time>saveTime){save();saveTime=time+1}
  if(time>notice)set('toast','')
  renderer.render(scene,cam)

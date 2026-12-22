@@ -1,4 +1,4 @@
-# Mùa lúa chín · 0.6
+# Mùa lúa chín · 0.7
 
 Mở **index.html** trong trình duyệt máy tính có WebGL. Không cần máy chủ, npm hay kết nối mạng. Bản này dùng luật mặc định của làng.
 
@@ -18,3 +18,9 @@ B mở túi. Đến sát cây trong làng, bấm F nhận 2 gỗ. Cây mọc l�
 Lại gần Mai ở sạp xanh, An ở cối xay hoặc Lan ngoài ruộng. Bấm T để nói chuyện, T hoặc Esc để rời đi. Họ di chuyển theo lộ trình định sẵn, nhận lương khi xong ca và trả tiền ăn. Hội thoại theo tình huống, không cần mạng.
 
 Mai mặc áo đỏ. Bấm T rồi Y để nhận việc, chặt cây bằng F và mang 2 gỗ về cho Mai. Bấm T rồi Y để nhận 6 xu một lần. Đừng bán gỗ bằng phím 1 trước khi giao. Vị trí, nhiệm vụ và trạng thái dân làng lưu cùng lượt chơi cũ. Dùng đúng địa chỉ và trình duyệt trước đó.
+
+## Câu cá · 0.7
+
+Bấm C trong làng để xem hướng tới bờ sông. Đứng bên bờ, cách xa lan can cầu, bấm C thả câu. Khi hiện “Kéo ngay!”, bấm C trong vòng 2 giây để bắt cá. Kéo sớm hoặc muộn sẽ hụt. Esc thu cần. B mở túi. Đến sạp xanh và bấm 4 để bán hết cá, mỗi con được 4 xu. Game lưu cá đã bắt, không lưu lượt thả câu đang diễn ra.
+
+Bấm F bên thân cây để vung rìu. Gỗ chỉ được cộng khi rìu hạ xuống.
