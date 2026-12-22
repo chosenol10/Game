@@ -17,7 +17,8 @@ function resize(){
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
 onresize=resize;resize()
-scene.add(new T.HemisphereLight(0xfff9e2,0xffdca0,1.65))
+const ambient=new T.HemisphereLight(0xfff9e2,0xffdca0,1.65)
+scene.add(ambient)
 const sun=new T.DirectionalLight(0xfff3d2,2.05)
 sun.position.set(-17,31,14);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-29,right:29,top:29,bottom:-29,near:.5,far:95})
@@ -224,14 +225,14 @@ function note(s){$('toast').textContent=s;notice=time+2.5}
 function interact(){
  if(distance()>1.8){note('Đến gần hơn để tương tác');return}
  if(stage<3){
-  crops[stage].scale.y=.17;stage++;count++;hunger=Math.min(100,hunger+8)
+  crops[stage].scale.y=.17;stage++;count++;spend(4);hunger=Math.min(100,hunger+8)
   note('+1 bó lúa')
  }else if(stage===3){
   coins+=6;food+=3;count=0;stage++;note('Đã bán lúa · +6 xu')
  }else{
   const [price,relief]=meal(coins,hunger,food)
   if(coins>=price&&food>0&&price>0&&price<=20&&relief>0&&relief<=100){
-   coins-=price;food--;hunger=Math.max(0,hunger-relief);round++
+   coins-=price;food--;energy=Math.min(100,energy+25);hunger=Math.max(0,hunger-relief);round++
    note('Xong vụ '+round+' · Đã ăn cơm!')
   }else note('Chưa mua được cơm · Về ruộng làm thêm')
   forest.forEach(t=>fell(t,false))
@@ -298,7 +299,7 @@ function fishing(){
   if(cast.caught)return
   if(time<cast.bite){endCast('Kéo quá sớm · C thử lại');return}
   if(time>cast.bite+2){endCast('Cá tuột rồi');return}
-  cast.caught=time;fish++;hunger=Math.min(100,hunger+2)
+  cast.caught=time;fish++;spend(3);hunger=Math.min(100,hunger+2)
   note('+1 cá · Bán ở sạp xanh giá 4 xu');save();return
  }
  const side=bankSide()
@@ -328,7 +329,7 @@ function toolsFrame(){
   body.rotation.x=-.26*a
   const tree=cutting.tree
   if(age>.46&&!tree.cut){
-   fell(tree,true);logs+=2;hunger=Math.min(100,hunger+5)
+   fell(tree,true);logs+=2;spend(6);hunger=Math.min(100,hunger+5)
    note('+2 gỗ · Sạp xanh thu mua gỗ');save()
   }
   if(age>.76)cutting=null
@@ -370,7 +371,7 @@ function chop(){
 function trade(code){
  if(code==='Digit3'){
   if(!apples||!hunger){note('Cần có táo và đang đói');return}
-  apples--;hunger=Math.max(0,hunger-20);note('Đã ăn táo');return
+  apples--;energy=Math.min(100,energy+15);hunger=Math.max(0,hunger-20);note('Đã ăn táo');return
  }
  if(!market()){note('Đến sạp xanh cạnh điểm xuất phát');return}
  if(code==='Digit4'){
@@ -571,7 +572,7 @@ function homeHUD(){
  $('building').hidden=!plan
  $('porch').hidden=!!plan||!!talking||!atDoor()
  if(!$('porch').hidden){
-  const message='NHÀ CỦA BẠN　·　Kho '+stored+' gỗ　·　Túi '+logs+' gỗ\nZ  Cất 1 gỗ　　 X  Lấy 1 gỗ'
+  const message='NHÀ CỦA BẠN　·　Kho '+stored+' gỗ　·　Túi '+logs+' gỗ\nE  Vào nhà　　 Z  Cất 1 gỗ　　 X  Lấy 1 gỗ'
   if($('porch').textContent!==message)$('porch').textContent=message
  }
  if(!plan)return
@@ -585,8 +586,137 @@ function homeHUD(){
  const text='Lô '+(plan.lot+1)+'/3 · '+l.name+'　 /　Mái '+roofs[plan.roof][0]+'\nA D  Đổi đất　 W S  Đổi mái　 Esc  Hủy\n'+hint
  if($('building').textContent!==text)$('building').textContent=text
 }
+// Game time advances two village minutes per second of active play.
+let minutes=480,energy=100,inside=false,style=0,layout=0
+const nightSky=new T.Color(0x162442),daySky=new T.Color(0x9fdfff),sunset=new T.Color(0xffab73)
+const warm=new T.Color(0xffab6c),noon=new T.Color(0xfff3d2)
+const room=new T.Scene(),roomCam=new T.OrthographicCamera(-6,6,5,-5,.1,70)
+room.background=new T.Color(0x263b40)
+roomCam.position.set(3,11,14);roomCam.lookAt(0,1,0)
+room.add(new T.HemisphereLight(0xfff2db,0xffd6b1,1.9))
+const lamp=new T.DirectionalLight(0xffdcaa,1.85)
+lamp.position.set(4,9,5);room.add(lamp)
+const wallsIn=group(room)
+box(wallsIn,wood,0,-.22,0,9.3,.4,7.25)
+for(let i=0;i<14;i++)box(wallsIn,i%2?0xd99960:0xd28c53,0,0,i*.5-3.25,9,.09,.485)
+box(wallsIn,cream,0,1.75,-3.5,9.2,3.5,.2)
+for(const k of [-1,1]){
+ box(wallsIn,cream,4.55*k,1.65,0,.18,3.3,7)
+ box(wallsIn,wood,4.55*k,3.32,0,.24,.16,7.1)
+ for(const z of [-3.45,3.4])box(wallsIn,wood,4.5*k,1.72,z,.25,3.45,.25)
+ box(wallsIn,wood,1.38*k,1.98,-3.26,.12,1.92,.22)
+}
+box(wallsIn,wood,0,3.49,-3.48,9.3,.22,.28)
+for(const y of [1.05,1.95,2.9])box(wallsIn,wood,0,y,-3.22,2.88,.1,.15)
+box(wallsIn,wood,0,1.96,-3.23,.09,1.85,.15)
+const pane=box(room,0x9fdfff,0,1.98,-3.33,2.72,1.85,.06)
+pane.material=new T.MeshBasicMaterial()
+box(wallsIn,wood,0,1,-3.1,3.24,.14,.52)
+box(wallsIn,0x78462f,0,.075,3.18,1.94,.06,.57)
+for(const x of [-3.55,3.55]){
+ mesh(wallsIn,cylinder,0xb65439,x,.4,2.55,.34,.68,.34)
+ for(let i=0;i<5;i++)ball(wallsIn,i%2?0x39856a:0x72a64c,x+.25*Math.cos(i*2),1+i*.11,2.55+.2*Math.sin(i*2),.29,.44,.3)
+}
+batchMeshes(wallsIn,()=>true)
+const bed=group(room),desk=group(room)
+box(bed,wood,0,.38,0,2,.62,3.42)
+box(bed,wood,0,.86,-1.66,2.1,1.38,.16)
+box(bed,0xfff0d7,0,.83,0,1.95,.35,3.25)
+box(bed,0xfff9ef,0,1.08,-1.12,1.37,.21,.6)
+const blanket=box(bed,0x337d86,0,1.015,.5,2,.17,2.23)
+box(bed,cream,0,1.12,-.45,2,.06,.31)
+box(desk,wood,0,1,0,2.18,.15,1.2)
+for(const x of [-.9,.9])for(const z of [-.45,.45])box(desk,wood,x,.51,z,.13,1,.13)
+mesh(desk,cylinder,0x54362b,.6,1.38,0,.08,.66,.08)
+mesh(desk,cone,0xffbc54,.6,1.78,0,.47,.58,.47)
+for(let i=0;i<3;i++)box(desk,[0xa84832,0x46747c,0xffce78][i],-.5,1.125+i*.11,0,.56,.105,.73).rotation.y=i*.16
+const rug=box(room,0x337d86,0,.068,.45,4.15,.036,3.42)
+for(const x of [-1.82,1.82])box(room,cream,x,.092,.45,.085,.02,3.4)
+for(const z of [-.99,1.89])box(room,cream,0,.092,z,3.67,.02,.085)
+const themes=[['Biển ngọc',0x287c7b],['Đất nung',0xb84e31],['Hoa cà',0x766293]]
+const fabric=new T.MeshLambertMaterial()
+rug.material=blanket.material=fabric
+for(const k of [-1,1])box(room,cream,1.58*k,2.04,-3.1,.42,2.14,.18).material=fabric
+const guest=character(0,2.5,0x17827c,0xffc758)
+room.add(guest.hero,guest.hero.userData.shade)
+guest.hero.userData.shade.position.y=.13
+const rp=guest.hero.position
+function decorate(){
+ fabric.color.setHex(themes[style][1])
+ bed.position.set(layout?3:-3,0,-1.44)
+ desk.position.set(layout?-3:3,0,-2.3)
+}
+decorate()
+function freeRoom(x,z){
+ if(Math.abs(x)>4.03||Math.abs(z)>3.13)return false
+ if(Math.abs(x)>2.8&&z>1.8)return false
+ if(Math.abs(x-bed.position.x)<1.34&&z<.64)return false
+ return !(Math.abs(x-desk.position.x)<1.45&&Math.abs(z+2.3)<1)
+}
+const besideBed=()=>Math.hypot(rp.x-bed.position.x,rp.z+.45)<2.1
+function spend(amount){energy=Math.max(0,energy-amount)}
+function startRoom(){
+ keys.clear();inside=true;opened=false;guide=false;drag=false
+ rp.set(0,.1,2.55);guest.hero.rotation.y=0;notice=0
+}
+function inKey(code){
+ if(code==='Escape'||code==='KeyH'){inside=false;keys.clear();goHome()}
+ else if(code==='KeyM'){style=(style+1)%themes.length;decorate()}
+ else if(code==='KeyL'){
+  layout=1-layout;decorate()
+  if(!freeRoom(rp.x,rp.z))rp.set(0,.1,1.8)
+ }else if(code==='KeyE'){
+  if(besideBed()){
+   minutes=(Math.floor(minutes/1440)+1)*1440+420
+   energy=100;hunger=Math.min(100,hunger+12)
+   note('Đã ngủ tới 07:00 · Hồi đầy năng lượng')
+  }else note('Đi đến cạnh giường để ngủ')
+ }else if(code==='Digit3')trade(code)
+ save()
+}
+function clockFrame(dt){
+ if(!plan&&!talking)minutes+=dt*2
+ const hour=(minutes%1440)/60
+ const light=T.MathUtils.smoothstep(hour,5,8)*(1-T.MathUtils.smoothstep(hour,17,20))
+ const amber=4*light*(1-light)
+ scene.background.copy(nightSky).lerp(daySky,light).lerp(sunset,.78*amber)
+ scene.fog.color.copy(scene.background)
+ ambient.intensity=.82+.83*light
+ ambient.color.copy(nightSky).lerp(daySky,.52+.48*light)
+ sun.intensity=.48+1.57*light
+ sun.color.copy(noon).lerp(warm,amber)
+ pane.material.color.copy(scene.background)
+ const pad=n=>String(Math.floor(n)).padStart(2,'0')
+ const text='Ngày '+(1+Math.floor(minutes/1440))+' · '+pad(hour)+':'+pad(minutes%60)+'　⚡ '+Math.ceil(energy)+'/100'
+ if($('clock').textContent!==text)$('clock').textContent=text
+}
+function roomFrame(dt){
+ const x=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
+ const z=Number(keys.has('KeyS'))-Number(keys.has('KeyW'))
+ if(x||z){
+  guest.hero.rotation.y=Math.atan2(-x,-z)
+  const d=3.7*dt/Math.hypot(x,z)
+  if(freeRoom(rp.x+x*d,rp.z))rp.x+=x*d
+  if(freeRoom(rp.x,rp.z+z*d))rp.z+=z*d
+ }
+ for(const {k,arm,leg} of guest.limbs){
+  leg.rotation.x=(x||z)?k*Math.sin(time*9)*.52:0
+  arm.rotation.x=-leg.rotation.x
+ }
+ guest.hero.userData.shade.position.set(rp.x,.13,rp.z)
+ const aspect=innerWidth/innerHeight,half=Math.max(5.55,6.35/aspect)
+ if(roomCam.top!==half||roomCam.right!==half*aspect){
+  Object.assign(roomCam,{left:-half*aspect,right:half*aspect,top:half,bottom:-half})
+  roomCam.updateProjectionMatrix()
+ }
+ const text=besideBed()?'E　Ngủ tới 07:00 ngày mai':'WASD　Đi tới giường bên '+(layout?'phải':'trái')
+ $('indoor').textContent=text+'　·　Đói '+hunger+'%\nM　Đổi màu · '+themes[style][0]+'　　 L　Đổi bố trí　　 Esc　Ra ngoài'
+ if(time>notice)$('toast').textContent=''
+ if(time>saveTime){save();saveTime=time+3}
+ renderer.render(room,roomCam)
+}
 function save(){
- const data=JSON.stringify({home,stored,fish,contract,people:remember(),coins,hunger,food,stage,round,logs,apples,x:pos.x,z:pos.z,yaw,cut:forest.map(t=>t.cut)})
+ const data=JSON.stringify({minutes,energy,inside,style,layout,rx:rp.x,rz:rp.z,home,stored,fish,contract,people:remember(),coins,hunger,food,stage,round,logs,apples,x:pos.x,z:pos.z,yaw,cut:forest.map(t=>t.cut)})
  if(data===lastSave)return
  try{localStorage.setItem(storeKey,data);lastSave=data;$('save').textContent='✓ Đã lưu'}
  catch{$('save').textContent='Không lưu được trên trình duyệt này'}
@@ -608,6 +738,16 @@ function restore(){
    stored=Number.isSafeInteger(a.stored)&&a.stored>=0?a.stored:0
    if(!walk(pos.x,pos.z))goHome()
   }
+  if(Number.isFinite(a.minutes)&&a.minutes>=0)minutes=a.minutes
+  if(Number.isFinite(a.energy)&&a.energy>=0&&a.energy<=100)energy=a.energy
+  layout=a.layout===1?1:0
+  style=Number.isInteger(a.style)&&themes[a.style]?a.style:0
+  decorate()
+  inside=false
+  if(home&&a.inside===true){
+   startRoom()
+   if(Number.isFinite(a.rx)&&Number.isFinite(a.rz)&&freeRoom(a.rx,a.rz))rp.set(a.rx,.1,a.rz)
+  }
   recall(a)
   note('Đã tiếp tục vụ '+(round+1))
  }catch{}
@@ -621,6 +761,11 @@ onkeydown=e=>{
   return
  }
  if(e.code==='Space')e.preventDefault()
+ if(inside){
+  if(['KeyW','KeyA','KeyS','KeyD'].includes(e.code))keys.add(e.code)
+  else if(!e.repeat)inKey(e.code)
+  return
+ }
  if(talking){if(!e.repeat)dialogueKey(e.code);return}
  if(cutting)return
  if(cast&&e.code==='Escape'){endCast('Đã thu cần');return}
@@ -635,6 +780,7 @@ onkeydown=e=>{
   }
   return
  }
+ if(atDoor()&&e.code==='KeyE'&&!e.repeat){startRoom();save();return}
  if(atDoor()&&!e.repeat&&['KeyZ','KeyX'].includes(e.code)){
   if(e.code==='KeyZ'&&logs>0){logs--;stored++}
   else if(e.code==='KeyX'&&stored>0){logs++;stored--}
@@ -650,7 +796,7 @@ onkeydown=e=>{
  if(e.code==='KeyE')interact()
  if(e.code==='KeyR')reset()
  save()
- if(e.code==='Space'&&pos.y<=.031)speedY=6.2
+ if(e.code==='Space'&&pos.y<=.031&&energy>=2){spend(2);speedY=6.2}
 }
 onkeyup=e=>keys.delete(e.code)
 onblur=()=>{keys.clear();drag=false}
@@ -658,7 +804,7 @@ const canvas=renderer.domElement
 canvas.onpointerdown=e=>{drag=true;canvas.setPointerCapture(e.pointerId)}
 canvas.onlostpointercapture=canvas.onpointerup=()=>drag=false
 canvas.onpointermove=e=>{
- if(drag&&!cast&&!plan){yaw-=e.movementX*.006;pitch=T.MathUtils.clamp(pitch+e.movementY*.005,.12,1.1)}
+ if(drag&&!cast&&!plan&&!inside){yaw-=e.movementX*.006;pitch=T.MathUtils.clamp(pitch+e.movementY*.005,.12,1.1)}
 }
 canvas.onwheel=e=>zoom=T.MathUtils.clamp(zoom+e.deltaY*.004,3,10)
 function clear(x,z,pad=.32,y=0){
@@ -671,10 +817,15 @@ const actors=[hero,...villagers.map(v=>v.hero)]
 const vector=new T.Vector3(),aim=new T.Vector3(),offset=new T.Vector3()
 function frame(dt){
  time+=dt;sails.rotation.z=time*.5
+ clockFrame(dt)
+ $('indoor').hidden=!inside
+ if(inside){roomFrame(dt);return}
  const down=k=>Number(keys.has(k))
  yaw+=dt*1.8*(down('ArrowLeft')-down('ArrowRight'))
  const dx=down('KeyD')-down('KeyA'),dz=down('KeyS')-down('KeyW')+down('ArrowDown')-down('ArrowUp')
- const run=down('ShiftLeft')||down('ShiftRight')
+ const run=energy>0&&(down('ShiftLeft')||down('ShiftRight'))
+ if(run&&(dx||dz))spend(dt*4)
+ if(!dx&&!dz&&!cutting&&!cast&&!plan&&!talking&&energy<40)energy=Math.min(40,energy+dt*2)
  vector.set(dx,0,dz).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,yaw)
  if(dx||dz){
   hero.rotation.y=Math.atan2(-vector.x,-vector.z)

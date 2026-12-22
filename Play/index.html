@@ -24,9 +24,14 @@ footer{max-width:96%;white-space:normal;text-align:center;width:max-content}#sav
 #building,#porch{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#123b32f5;color:#fff5d3;line-height:1.7;border-radius:16px;white-space:pre-line;padding:14px 22px;text-align:center;width:max-content;max-width:94%;pointer-events:none;border:1px solid #fdd683}
 #building::first-line,#porch::first-line{font-size:18px;color:#ffda84}
 body:has(#building:not([hidden])) :is(aside,#bag,footer){display:none}
+#clock,#indoor{position:fixed;left:50%;transform:translateX(-50%);background:#123b32ef;color:#ffebaa;padding:8px 15px;pointer-events:none;border-radius:14px;text-align:center;font-size:14px;white-space:pre-line;line-height:1.65}
+#clock{top:20px;white-space:nowrap}
+#indoor{bottom:15px;width:max-content;max-width:94%}
+body:has(#indoor:not([hidden])) :is(aside,#bag,footer,#pack,#prompt,#porch,#spot,#social,.person,#dialog){display:none}
+@media(max-width:1000px){body:has(#indoor[hidden]) #clock{top:86px;right:15px;left:auto;transform:none;font-size:12px}}
 </style>
 <div class="person" id="person0"></div><div class="person" id="person1"></div><div class="person" id="person2"></div>
-<div id="social" hidden></div><div id="dialog" hidden></div><aside><small>LÀNG NHỎ　/　MÙA LÚA CHÍN</small><h2 id="task">Gặt ba bó lúa</h2><span id="hint">Đi theo dấu chỉ đường</span></aside>
+<div id="social" hidden></div><div id="dialog" hidden></div><div id="clock"></div><div id="indoor" hidden></div><aside><small>LÀNG NHỎ　/　MÙA LÚA CHÍN</small><h2 id="task">Gặt ba bó lúa</h2><span id="hint">Đi theo dấu chỉ đường</span></aside>
 <div id="bag"></div><div id="spot"></div><div id="toast"></div><div id="prompt" hidden></div>
 <div id="pack" hidden></div><div id="save"></div><div id="perf"><span id="quality"></span>　<span id="fps"></span></div><div id="building" hidden></div><div id="porch" hidden></div><footer><b>H</b> Nhà　<b>C</b> Câu cá　<b>T</b> Trò chuyện　<b>B</b> Túi　<b>F</b> Chặt cây　<b>WASD</b> Đi　 <b>Shift</b> Chạy　 <b>Space</b> Nhảy　 <b>Kéo chuột</b> Xoay　 <b>E</b> Tương tác　 <b>R</b> Về làng</footer>
 <script src="vendor/three.min.js"></script><script src="rules.js"></script><script src="game.js"></script></html>
