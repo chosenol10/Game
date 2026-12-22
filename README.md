@@ -1,6 +1,6 @@
-# Làng nhỏ · Mùa lúa chín 0.7
+# Làng nhỏ · Mùa lúa chín 0.8
 
-**Chơi ngay trên máy tính** — tải hoặc clone kho rồi mở [Play/index.html](Play/index.html) bằng trình duyệt. Bấm C để tìm bờ sông hoặc thả câu. Bấm T gần Mai để nhận nhiệm vụ giao gỗ. Đi WASD tới ruộng, bấm E gặt lúa, bán ở cối xay rồi ăn cơm. [Điều khiển và đóng gói ngoại tuyến](Play/README.md).
+**Chơi ngay trên máy tính** — tải hoặc clone kho rồi mở [Play/index.html](Play/index.html) bằng trình duyệt. Bấm H để chọn lô và xây nhà bằng 6 gỗ. Bấm C để tìm bờ sông hoặc thả câu. Bấm T gần Mai để nhận nhiệm vụ giao gỗ. Đi WASD tới ruộng, bấm E gặt lúa, bán ở cối xay rồi ăn cơm. [Điều khiển và đóng gói ngoại tuyến](Play/README.md).
 
 ## Studio 0.3
 

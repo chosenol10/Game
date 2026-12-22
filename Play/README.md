@@ -1,4 +1,4 @@
-# Mùa lúa chín · 0.7
+# Mùa lúa chín · 0.8
 
 Mở **index.html** trong trình duyệt máy tính có WebGL. Không cần máy chủ, npm hay kết nối mạng. Bản này dùng luật mặc định của làng.
 
@@ -28,3 +28,9 @@ Bấm F bên thân cây để vung rìu. Gỗ chỉ được cộng khi rìu h�
 ## Hiệu năng 0.7.1
 
 G chuyển giữa Nhẹ (mặc định, bóng đơn giản) và Đẹp (bóng thời gian thực). Game nhớ lựa chọn trong trình duyệt. Góc dưới trái hiển thị tốc độ khung hình theo giây.
+
+## Xây nhà 0.8
+
+F chặt 3 cây để lấy 6 gỗ. Bấm H để xem trước. A/D chọn một trong ba lô đất, W/S đổi mái. Esc hủy miễn phí. Enter xây một căn cố định, trừ 6 gỗ và đưa bạn về cửa. Nếu còn nhiệm vụ của Mai, để riêng 2 gỗ trong túi để giao sau.
+
+Sau khi xây, H đưa bạn về nhà. Tại cửa bấm Z cất một gỗ, X lấy một gỗ. Gỗ trong kho không bị bán khi bấm 1 ở sạp. Nhà, màu mái và kho lưu cùng dữ liệu trình duyệt. Chưa có nội thất, đổi đất hoặc phá nhà.
