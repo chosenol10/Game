@@ -17,3 +17,7 @@ Vòng đầu giới hạn ở gặt, bán, ăn, gỗ và sạp hàng. Chưa đư
 ## RC2
 
 Hai phiên trên một máy đã qua kiểm tra LAN. Kiểm thử máy chủ xác nhận hai người có thể câu cùng lúc, giao gỗ riêng, gửi lại lệnh mà không nhận thưởng hai lần và đọc dữ liệu RC1. Đã câu được cá trong trình duyệt. Còn kiểm tra trên hai thiết bị cùng mạng.
+
+## RC3
+
+Nhà và kho chung. Chạy node Tests/lan-client.cjs để thử phím trong cảnh 3D không GPU và node Tests/lan.cjs để thử tranh lô, kho và tải lại. Còn thử hai máy thật cùng chọn đất và kiểm tra nhà sau khi mở phòng lại.

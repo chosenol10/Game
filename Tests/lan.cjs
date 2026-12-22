@@ -85,6 +85,39 @@ function testSideJobs(){
  console.log('PASS two simultaneous catches, timing, resale, Mai, retries, RC1 migration')
 }
 testSideJobs()
+function testHouse(){
+ const r=createRoom(),ps=r.state.players
+ function client(i){
+  const ticket=r.tickets[i],{session}=r.request({ticket,join:true})
+  let seq=0
+  return (op,rev=r.state.rev,lot=0)=>r.request({ticket,session,...ps[i],cmd:{seq:++seq,op,rev,lot,roof:2}}).result.ok
+ }
+ const a=client(0),b=client(1)
+ assert.ok(!a('build'))
+ ps[0].logs=7;ps[1].logs=6
+ assert.ok(!a('build',0,-1))
+ Object.assign(ps[1],{x:-4.3,z:16})
+ assert.ok(!a('build'))
+ Object.assign(ps[1],{x:1,z:9.6})
+ assert.ok(a('build'))
+ assert.ok(!b('build',0,1)&&!b('build'))
+ assert.deepEqual(ps.map(p=>p.logs),[1,6])
+ assert.ok(!a('deposit'))
+ assert.ok(a('returnHome')&&b('returnHome'))
+ assert.ok(a('deposit'))
+ let now=1000
+ const copy=createRoom(JSON.parse(JSON.stringify(r.state)),()=>now)
+ assert.equal(copy.state.stored,1)
+ assert.deepEqual(copy.state.home,{lot:0,roof:2})
+ assert.ok(b('withdraw')&&!a('withdraw'))
+ assert.equal(ps[1].logs,7)
+ const ticket=copy.tickets[0],{session}=copy.request({ticket,join:true})
+ now+=300
+ const p=copy.state.players[0]
+ assert.ok(copy.request({ticket,session,...p,x:p.x-1.2}).correct)
+ console.log('PASS shared house, cost, occupied lot, storage and restart')
+}
+testHouse()
 async function testHttp(){
  const port=String(20000+Math.floor(Math.random()*30000))
  const network=process.argv.includes('--network')

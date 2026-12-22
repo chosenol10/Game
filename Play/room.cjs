@@ -10,6 +10,8 @@ function createRoom(old,clock=Date.now,random=Math.random){
   p.fish??=0
   p.contract??=0
  }
+ state.stored??=0
+ if(state.home)world.setHome(state.home)
  const tickets=[token(),token()]
  const sessions=[null,null]
  let npc=world.advance(0)
@@ -55,7 +57,31 @@ function createRoom(old,clock=Date.now,random=Math.random){
    const value=p.fish*4;p.fish=0;p.coins+=value
    return done('Bán cá · +'+value+' xu')
   }
+  if(cmd.op==='returnHome'&&state.home){
+   const l=world.lots[state.home.lot]
+   p.x=l.x+l.face*3.55;p.z=l.z;p.y=.03
+   return {ok:true,msg:'Nhà chung · '+l.name}
+  }
   if(cmd.rev!==state.rev)return fail('Làng vừa thay đổi. Thử lại nhé.')
+  if(cmd.op==='build'){
+   const {lot,roof}=cmd
+   if(state.home||p.logs<world.priceWood)return fail('Đã có nhà hoặc thiếu gỗ')
+   if(!Number.isInteger(lot)||!world.lots[lot]||!Number.isInteger(roof)||!world.roofs[roof])return fail('Lựa chọn không hợp lệ')
+   const l=world.lots[lot],b=world.cabinWall
+   if(state.players.some(q=>Math.abs(q.x-l.x)<b.w+.32&&Math.abs(q.z-l.z)<b.d+.32))return fail('Có người trên lô đất. Hãy chọn lô khác.')
+   p.logs-=world.priceWood
+   state.home={lot,roof}
+   world.setHome(state.home)
+   return done('Đã xây nhà chung · H về nhà')
+  }
+  if(state.home&&(cmd.op==='deposit'||cmd.op==='withdraw')){
+   const l=world.lots[state.home.lot]
+   if(!near([l.x+l.face*3.45,l.z],1.8))return fail('Đến cửa nhà chung')
+   const n=cmd.op==='deposit'?1:-1
+   if(p.logs<n||state.stored+n<0)return fail('Không còn gỗ để chuyển')
+   p.logs-=n;state.stored+=n
+   return done(n>0?'Cất 1 gỗ':'Lấy 1 gỗ')
+  }
   if(cmd.op==='use'){
    const i=state.stage
    if(!near(world.goals[i],1.85))return fail('Hãy tới gần dấu vàng')

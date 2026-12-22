@@ -1,4 +1,4 @@
-# Làng nhỏ 1.0 RC2 · Hai người cùng làng
+# Làng nhỏ 1.0 RC3 · Hai người cùng làng
 
 ## Mở phòng
 
@@ -11,7 +11,13 @@
 
 WASD di chuyển, Shift chạy, Space nhảy, kéo chuột xoay camera, G đổi đồ họa, R về làng. Hai người có thể thay phiên nhau bấm E gần từng dấu vàng. Ruộng chỉ có 3 bó chung. Một người bán ở cối xay thì mỗi ví nhận 3 xu. Quán có một phần cuối giá 3 xu. Người mua trước ăn cơm và mở vụ mới cho cả hai. Người còn lại có thể mua táo ở sạp.
 
-F chặt cây, B mở túi, 1 bán gỗ và 2 mua táo ở sạp xanh, 3 ăn táo. Cây đã chặt mọc lại vào vụ mới. NPC đi lại theo cùng thời gian phòng. Nhà và nội thất chỉ có trong bản chơi đơn Play/index.html.
+F chặt cây, B mở túi, 1 bán gỗ và 2 mua táo ở sạp xanh, 3 ăn táo. Cây đã chặt mọc lại vào vụ mới. NPC đi lại theo cùng thời gian phòng. Vào trong nhà, trang trí và ngủ chỉ có trong bản chơi đơn Play/index.html.
+
+## Nhà chung
+
+Mỗi phòng xây một lần. Một người cần có đủ 6 gỗ trong túi. Bấm H để xem trước, A/D đổi đất, W/S đổi mái, Esc hủy. Enter xác nhận và trừ 6 gỗ của người xây. Nếu có người trên lô đất, hãy rời khỏi đó trước khi xây.
+
+Sau khi xây, cả hai bấm H để về cửa nhà. Z cất 1 gỗ vào kho chung, X lấy 1 gỗ. Người chơi dùng liên kết khách cũng có quyền lấy gỗ. Giữ nguyên thư mục .studio khi nâng cấp.
 
 ## Việc riêng của mỗi người
 

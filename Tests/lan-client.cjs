@@ -1,0 +1,39 @@
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),vm=require('node:vm')
+const room=require('../Play/room.cjs').createRoom()
+room.state.players[0].logs=7
+const THREE={...require('../Play/vendor/three.min.js')}
+THREE.WebGLRenderer=class{
+ shadowMap={};domElement={}
+ setSize(){} setPixelRatio(){} render(){}
+}
+let panel,next
+const nodes={}
+const node=id=>nodes[id]??={style:{},blur(){},querySelector:node}
+const ctx=vm.createContext({THREE,innerWidth:1280,innerHeight:720,devicePixelRatio:1,performance,
+ document:{body:{append(){}},getElementById:node,querySelector:node,createElement:id=>id==='form'?panel=node(id):{style:{}}},
+ location:{hash:'#'+room.tickets[0]},AbortSignal,setTimeout:f=>next=f,
+ fetch:async(_,options)=>({ok:true,json:async()=>structuredClone(room.request(JSON.parse(options.body)))}),
+ requestAnimationFrame(){},onresize:null,onkeydown:null,onkeyup:null,onblur:null})
+const run=source=>vm.runInContext(source,ctx)
+for(const f of ['rules','lan','game'])run(fs.readFileSync('Play/'+f+'.js','utf8'))
+async function test(){
+ panel.onsubmit({preventDefault(){}})
+ await new Promise(resolve=>setImmediate(resolve))
+ async function press(code){
+  run('onkeydown({code:"'+code+'"});onkeyup({code:"'+code+'"})')
+  await next()
+  run('frame(1/60)')
+ }
+ for(const key of ['KeyH','KeyD','KeyW','Enter'])await press(key)
+ assert.ok(run('home.lot===1&&home.roof===1&&!plan&&logs===1'))
+ await press('KeyH')
+ assert.ok(run('atDoor()'))
+ await press('KeyZ')
+ assert.ok(run('stored===1&&logs===0'))
+ await press('KeyX')
+ assert.ok(run('stored===0&&logs===1'))
+ assert.match(nodes.porch.textContent,/NHÀ CHUNG/)
+ console.log('PASS LAN client preview, building, return home and storage')
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

@@ -577,7 +577,7 @@ function buildKey(code){
 function homeHUD(){
  $('building').hidden=!plan
  $('porch').hidden=!!plan||!!talking||!atDoor()
- if(!$('porch').hidden){
+ if(!lan&&!$('porch').hidden){
   const message='NHÀ CỦA BẠN　·　Kho '+stored+' gỗ　·　Túi '+logs+' gỗ\nE  Vào nhà　　 Z  Cất 1 gỗ　　 X  Lấy 1 gỗ'
   if($('porch').textContent!==message)$('porch').textContent=message
  }
