@@ -9,3 +9,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: ./test.ps1
         shell: pwsh
+      - run: node Tests/studio.mjs

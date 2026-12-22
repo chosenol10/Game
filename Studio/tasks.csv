@@ -1,6 +1,6 @@
 id,owner,status,task
-T01,Director,ready,"Chốt phạm vi v0.2 và thứ tự triển khai"
-T02,Design,backlog,"Thiết kế giá bữa ăn và cách người nghèo tìm việc"
+T01,Director,done,"Chốt phạm vi v0.2 và thứ tự triển khai"
+T02,Design,ready,"Thiết kế giá bữa ăn và cách người nghèo tìm việc"
 T03,Architect,backlog,"Đặc tả lệnh mua hàng dùng chung cho NPC và người chơi"
 T04,Developer,backlog,"Thêm nút mua một bữa và hiển thị lý do khi bị từ chối"
 T05,AI,backlog,"So sánh cơ hội nhận ca của 10 NPC khi kho đầy"

@@ -37,7 +37,7 @@ namespace LifeSim
                 p.Hunger = Math.Min(100, p.Hunger + 5);
                 p.Fatigue = Math.Min(100, p.Fatigue + 6);
                 int eat = Food > 0 && p.Coins >= 3 ? p.Hunger : -1;
-                int work = Treasury >= 3 && (Food < 40 || p.Coins < 6) ? 52 : -1;
+                int work = Treasury >= 3 && (Food < Balance.StockLimit || p.Coins < 6) ? 52 : -1;
                 int rest = p.Fatigue;
                 if (eat >= 50 && eat >= rest && eat >= work)
                 {

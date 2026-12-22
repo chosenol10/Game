@@ -9,3 +9,4 @@ Game/Builds/
 *.sln
 .vs/
 .env*
+.studio/

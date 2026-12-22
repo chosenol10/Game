@@ -1,0 +1,76 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Làng nhỏ · Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#193d35;font:16px/1.55 "Segoe UI",sans-serif}
+main{max-width:1080px;margin:auto;padding:34px 5%}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bdc9c2;padding-bottom:14px}h1{font:normal 40px Georgia;margin:26px 0 8px}
+h2,h3,p{margin:6px 0 14px}h3{font-size:18px}small,summary{color:#49665f}section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}
+article{padding:22px;border:1px solid #dce1d9;border-radius:16px;background:white;margin-bottom:12px;overflow-wrap:anywhere}
+section article{display:flex;flex-direction:column;margin:0}button,input,textarea{font:inherit;border-radius:9px;padding:10px;border:1px solid #bbc9c0}
+textarea,input{width:100%;margin-bottom:12px}button{background:#155849;color:white;cursor:pointer;padding:10px 17px;border:0;margin:4px 6px 0 0}
+button:hover{background:#287662}section button{align-self:start;margin-top:auto}.alt{background:#e7eeea;color:#174537}
+pre{white-space:pre-wrap;font:inherit;background:#f5f7f5;padding:14px;border-radius:8px}
+summary{cursor:pointer;padding:5px}b{background:#e2f2df;padding:4px 10px;border-radius:8px;font-size:14px}
+.review{background:#ffebbc}.blocked,#error{color:#9e382a}.blocked{background:#ffe5de}
+@media(max-width:700px){section{grid-template-columns:1fr}h1{font-size:32px}}
+</style>
+<main><header><strong>◈　LÀNG NHỎ　 /　 STUDIO 02</strong><small id="stock"></small></header>
+<h1>Bàn điều phối</h1><div id="counts"></div>
+<section><article><h3>01　Thử cân bằng kho</h3>
+<p>So sánh 30 ngày trước và sau thay đổi. Chỉ ghi vào game khi bạn duyệt.</p>
+<label>Ngưỡng giảm sản xuất (1–200)<input id="limit" type="number" min="1" max="200" value="50"></label>
+<button id="test">Chạy thử cục bộ</button></article>
+<article><h3>02　Giao thiết kế cho AI</h3>
+<small>3–5 lượt Codex, dùng hạn mức tài khoản. Đầu ra là đặc tả và ca thử.</small>
+<textarea aria-label="Yêu cầu" id="goal" rows="3" maxlength="900">Mua một bữa giá 3 xu trên bảng làng. Xử lý cả khi hết hàng.</textarea>
+<button id="send">Giao việc cho Director</button></article></section>
+<div class="line"><h2>Sổ bàn giao</h2><small>Tự cập nhật mỗi 2 giây</small></div>
+<p id="error" role="alert"></p><div id="list"></div></main>
+<script>
+const $=id=>document.getElementById(id)
+const names={queued:'Xếp hàng',running:'Đang làm',review:'Chờ bạn duyệt',blocked:'Bị chặn',done:'Đã duyệt',rejected:'Đã từ chối'}
+function add(parent,tag,text,cls=''){
+ const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e
+}
+let last='',busy=false
+async function refresh(body){
+ if(!body&&busy)return
+ if(body){busy=true;$('error').textContent=''}
+ try{
+ const r=await fetch('/jobs',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ const data=await r.json()
+ if(!r.ok)throw Error(data.error)
+ const key=JSON.stringify(data)
+ if(key===last)return
+ last=key
+ const jobs=data.jobs
+ $('stock').textContent='Ngưỡng trong game · '+data.current+' phần'
+ $('counts').textContent=jobs.length+' phiếu　 /　 '+jobs.filter(j=>j.status==='review').length+' chờ duyệt　 /　 '+jobs.filter(j=>j.status==='done').length+' đã duyệt'
+ const open=new Set([...document.querySelectorAll('details[open]')].map(e=>e.id))
+ $('list').textContent=jobs.length?'':'Chưa có phiếu. Thử ngưỡng 50 để xem báo cáo đầu tiên.'
+ for(const j of jobs.reverse()){
+ const box=add($('list'),'article',''),line=add(box,'div','','line')
+ add(line,'small',new Date(j.created).toLocaleString('vi-VN')+' · '+(j.kind==='ai'?'Codex':'C# cục bộ'))
+ add(line,'b',names[j.status],j.status)
+ add(box,'h3',j.goal)
+ j.steps.forEach((s,i)=>{
+ const d=add(box,'details','');d.id=j.id+i;d.open=open.has(d.id)
+ add(d,'summary',(s.end?'✓ ':j.status==='blocked'?'× ':'… ')+s.role)
+ if(s.text)add(d,'pre',s.text)
+ })
+ if(j.error)add(box,'pre',j.error,'blocked')
+ if(j.result)add(box,'pre',j.result)
+ if(j.status==='review'){
+ add(box,'button',j.kind==='ai'?'Duyệt và lưu đặc tả':'Áp dụng vào game').onclick=()=>refresh({action:'approve',id:j.id})
+ add(box,'button','Từ chối','alt').onclick=()=>refresh({action:'reject',id:j.id})
+ }
+ if(j.status==='done')add(box,'small',j.kind==='ai'?'.studio/'+j.id+'/approved.md':'Đã ghi Game/Assets/Core/Balance.cs lúc '+new Date(j.decided).toLocaleString('vi-VN'))
+ if(['blocked','rejected'].includes(j.status))add(box,'button','Điền lại để sửa','alt').onclick=()=>{
+ const el=$(j.kind==='ai'?'goal':'limit');el.value=j.kind==='ai'?j.goal:j.limit;el.focus()}
+ }
+ }catch(e){$('error').textContent=e.message}finally{if(body)busy=false}
+}
+$('test').onclick=()=>refresh({action:'new',kind:'balance',limit:Number($('limit').value)})
+$('send').onclick=()=>{if(confirm('Gửi yêu cầu và ngữ cảnh dự án cho Codex, dùng tối đa 5 lượt?'))refresh({action:'new',kind:'ai',goal:$('goal').value})}
+refresh();setInterval(()=>refresh(),2000)
+</script></html>
