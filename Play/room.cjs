@@ -3,9 +3,13 @@ const token=()=>randomBytes(16).toString('hex')
 function player(i){
  return {name:i?'Khách':'Chủ làng',x:i?1:-1,z:9.6,y:.03,angle:0,coins:10,logs:0,apples:0,hunger:55}
 }
-function createRoom(old){
+function createRoom(old,clock=Date.now,random=Math.random){
  const world=require('./world.cjs')()
  const state=old||{stage:0,round:0,food:0,minutes:480,cut:[],players:[player(0),player(1)],rev:0,event:'Cùng gặt 3 bó lúa'}
+ for(const p of state.players){
+  p.fish??=0
+  p.contract??=0
+ }
  const tickets=[token(),token()]
  const sessions=[null,null]
  let npc=world.advance(0)
@@ -15,10 +19,42 @@ function createRoom(old){
    npc=world.advance(dt)
   }
  }
- function trade(p,cmd){
+ function trade(p,cmd,s,now){
   const near=([x,z],radius)=>Math.hypot(x-p.x,z-p.z)<=radius
   const fail=msg=>({ok:false,msg})
   const done=(msg,energy=0)=>{state.rev++;state.event=p.name+' · '+msg;return {ok:true,msg,energy}}
+  const bank=Math.abs(p.z-2)>2.1&&((p.x>=9.6&&p.x<=11.8)||(p.x>=17.2&&p.x<=19.4))
+  if(cmd.op==='cast'){
+   if(!bank||p.y>.05)return fail('Đứng sát bờ và tránh cầu')
+   const delay=2500+Math.floor(random()*2000)
+   s.cast={x:p.x,z:p.z,bite:now+delay}
+   return {ok:true,msg:'Đã thả câu',delay}
+  }
+  if(cmd.op==='reel'){
+   const c=s.cast
+   s.cast=null
+   if(!c||!bank||!near([c.x,c.z],.45))return fail('Hãy thả câu tại đây trước')
+   if(now<c.bite)return fail('Kéo quá sớm')
+   if(now>c.bite+2000)return fail('Cá đã thoát')
+   p.fish++;p.hunger=Math.min(100,p.hunger+2)
+   return done('Bắt được 1 cá',-3)
+  }
+  if(cmd.op==='accept'||cmd.op==='deliver'){
+   if(!near(npc[0],3))return fail('Mai đã đi xa. Hãy tới gần hơn')
+   if(cmd.op==='accept'&&p.contract===0){
+    p.contract=1;return done('Nhận việc giao gỗ')
+   }
+   if(cmd.op==='deliver'&&p.contract===1&&p.logs>=2){
+    p.logs-=2;p.coins+=6;p.contract=2
+    return done('Giao 2 gỗ cho Mai · +6 xu')
+   }
+   return fail('Kiểm tra nhiệm vụ và số gỗ')
+  }
+  if(cmd.op==='sellFish'){
+   if(!near([3.6,9.6],2.5)||!p.fish)return fail('Mang cá đến sạp xanh')
+   const value=p.fish*4;p.fish=0;p.coins+=value
+   return done('Bán cá · +'+value+' xu')
+  }
   if(cmd.rev!==state.rev)return fail('Làng vừa thay đổi. Thử lại nhé.')
   if(cmd.op==='use'){
    const i=state.stage
@@ -56,11 +92,12 @@ function createRoom(old){
  function request(body){
   const i=tickets.indexOf(body.ticket)
   if(i<0)throw Error('Liên kết phòng không đúng hoặc đã hết hạn')
-  const now=Date.now(),p=state.players[i]
+  const now=clock(),p=state.players[i]
   let s=sessions[i]
   if(body.join){
    if(s&&s.id!==body.session&&now-s.seen<6000)throw Error('Chỗ này đang được dùng. Đóng tab cũ và chờ 6 giây.')
    if(!s||s.id!==body.session)s=sessions[i]={id:token(),seq:0,seen:now,budget:0}
+   s.cast=null
    const name=String(body.name||'').trim().slice(0,18)
    if(name)p.name=name
   }else if(!s||body.session!==s.id)throw Error('Vui lòng vào lại phòng')
@@ -75,14 +112,15 @@ function createRoom(old){
     Object.assign(p,{x,z,y:Math.min(1.4,Math.max(.03,y)),angle})
    }else correct=true
   }
+  if(s.cast&&(body.reset||Math.hypot(p.x-s.cast.x,p.z-s.cast.z)>.45||now>s.cast.bite+2000))s.cast=null
   s.seen=now
   if(!body.join&&!correct&&body.cmd&&Number.isSafeInteger(body.cmd.seq)&&body.cmd.seq===s.seq+1){
-   s.seq++;s.result=trade(p,body.cmd)
+   s.seq++;s.result=trade(p,body.cmd,s,now)
   }
   if(correct&&body.cmd&&body.cmd.seq===s.seq+1){
    s.seq++;s.result={ok:false,msg:'Vị trí vừa đồng bộ. Vui lòng thử lại.'}
   }
-  return {state,npc,i,session:s.id,correct,seq:s.seq,result:s.result,
+  return {state,npc,i,bite:s.cast?s.cast.bite-now:null,session:s.id,correct,seq:s.seq,result:s.result,
    online:sessions.map(a=>!!a&&now-a.seen<6000)}
  }
  return {state,tickets,request,tick}

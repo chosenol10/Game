@@ -17,7 +17,7 @@ function connectVillage(){
  document.body.append(panel)
  const input=panel.querySelector('input'),error=panel.querySelector('p[role]')
  const button=panel.querySelector('button')
- document.querySelector('footer').textContent='LAN · WASD Đi   Shift Chạy   E Gặt / bán / ăn   F Chặt cây   B Túi   1 Bán gỗ   2 Mua táo   3 Ăn táo   R Về làng'
+ document.querySelector('footer').textContent='LAN · WASD Đi   Shift Chạy   E Gặt / bán / ăn   F Chặt   B Túi   C Câu   4 Bán cá   T Nói   Y Nhận / giao   R Về làng'
  const sessionKey=()=>{try{return sessionStorage.getItem(slot)}catch{return null}}
  let session=sessionKey(),live=false,cmd=null,seq=0,revision=-1,resetting=false,ready=false
  let other=null,extras=[],connected=false,latest=0,nowName=''
@@ -36,7 +36,7 @@ function connectVillage(){
    for(const i of seen)if(!a.cut.includes(i))fell(forest[i],false)
    seen.clear()
    for(const i of a.cut){seen.add(i);fell(forest[i],true)}
-   coins=p.coins;logs=p.logs;apples=p.apples;hunger=p.hunger
+   coins=p.coins;logs=p.logs;fish=p.fish;contract=p.contract;apples=p.apples;hunger=p.hunger
   }
   minutes=a.minutes
   extras=d.npc
@@ -45,7 +45,18 @@ function connectVillage(){
   nowName=other?other.name:'Chờ bạn vào'
   const status='LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+a.event
   if(badge.textContent!==status)badge.textContent=status
-  if(cmd&&d.seq>=cmd.seq){if(d.result?.ok)energy=Math.max(0,Math.min(100,energy+(d.result.energy||0)));note(d.result?.msg||'Đã đồng bộ');cmd=null}
+  if(cmd&&d.seq>=cmd.seq){
+   const result=d.result||{ok:false,msg:'Không thể đồng bộ'}
+   if(result.ok)energy=Math.max(0,Math.min(100,energy+(result.energy||0)))
+   if(cmd.op==='reel'&&result.ok&&cast)cast.caught=time
+   if(['cast','reel'].includes(cmd.op)&&!result.ok&&cast)endCast(result.msg)
+   else note(result.msg)
+   cmd=null
+  }
+  if(cast&&!cast.caught&&!cmd){
+   if(d.bite===null)endCast('Cá đã thoát')
+   else cast.bite=time+d.bite/1000
+  }
   seq=d.seq;resetting=false;connected=true;latest=performance.now()
  }
  async function sync(join=false){
@@ -76,11 +87,32 @@ function connectVillage(){
  }
  function key(e){
   if(!ready||!connected||!live)return true
+  if(talking){
+   if(e.code==='KeyY'&&talking===villagers[0]){
+    if(!e.repeat&&!cmd&&contract<2){send(contract?'deliver':'accept');talking=null}
+    return true
+   }
+   return false
+  }
+  if(cutting)return false
+  if(cast){
+   if(e.code==='KeyC'){
+    if(!e.repeat&&!cmd&&!cast.caught)send('reel')
+    return true
+   }
+   return false
+  }
+  if(e.code==='KeyC'){
+   if(e.repeat||cmd)return true
+   fishing()
+   if(cast){cast.bite=Infinity;send('cast')}
+   return true
+  }
   if(e.code==='KeyR'){if(!e.repeat)resetting=true;return true}
   if(e.code==='KeyE'){if(!e.repeat)send('use');return true}
-  const op={Digit1:'sell',Digit2:'buy',Digit3:'eat'}[e.code]
+  const op={Digit1:'sell',Digit2:'buy',Digit3:'eat',Digit4:'sellFish'}[e.code]
   if(op){if(!e.repeat)send(op);return true}
-  if(['KeyT','KeyC','KeyH','Digit4'].includes(e.code)){note('Tính năng này ở bản chơi đơn');return true}
+  if(e.code==='KeyH'){note('Tính năng này ở bản chơi đơn');return true}
   return false
  }
  function draw(dt,set){
@@ -97,18 +129,18 @@ function connectVillage(){
     tag.style.left=(50+50*vector.x)+'%';tag.style.top=(50-50*vector.y)+'%'
    }
   }
-  $('social').hidden=true
+  if(!ready)$('social').hidden=true
   set('save',active?'LAN · Máy chủ lưu':'LAN · Chưa kết nối')
   if(stage>=3){
    const action=stage===3?'Bán lúa · mỗi người +3 xu':'Mua phần cuối · 3 xu'
    set('spot',action+' · '+Math.ceil(distance())+' m')
    if(distance()<=1.8)set('prompt','E　'+action)
   }
-  if(!cutting&&distance()>1.8&&!market()){
+  if(!guide&&!bankSide()&&!cast&&!cutting&&distance()>1.8&&!market()){
    $('prompt').hidden=!nearby()
    if(nearby())set('prompt','F　Chặt cây · +2 gỗ')
   }
-  if($('pack').hidden===false)set('pack',logs+' gỗ · '+apples+' táo · Lúa chung '+count+'/3\n1 Bán gỗ · 2 Mua táo · 3 Ăn táo')
+  if($('pack').hidden===false)set('pack',logs+' gỗ · '+apples+' táo · '+fish+' cá · Lúa chung '+count+'/3\n1 Bán gỗ · 2 Mua táo · 3 Ăn táo\n4 Bán cá · 4 xu/con')
  }
  function resident(v,i,dt){
   const p=extras[i]

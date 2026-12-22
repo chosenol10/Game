@@ -13,3 +13,7 @@
 Phòng LAN có luật chơi riêng để tránh hai trình duyệt cùng sửa một kho. Máy chủ tạo bản đồ từ cùng mã cảnh, kiểm tra giao dịch theo khoảng cách và phiên bản trạng thái, giới hạn hai chỗ và lưu hai ví. Máy khách dự đoán chuyển động, nội suy đồng đội và không ghi vào lượt chơi đơn. Đây là đồng bộ trong mạng tin cậy, chưa có bảo vệ chống gian lận toàn diện.
 
 Vòng đầu giới hạn ở gặt, bán, ăn, gỗ và sạp hàng. Chưa đưa ngủ qua ngày và dựng nhà vào phòng vì hai hành vi này có thể đổi thời gian hoặc chặn đường của người khác. Xem [cách chơi và nghiệm thu](../Play/LAN.md).
+
+## RC2
+
+Hai phiên trên một máy đã qua kiểm tra LAN. Kiểm thử máy chủ xác nhận hai người có thể câu cùng lúc, giao gỗ riêng, gửi lại lệnh mà không nhận thưởng hai lần và đọc dữ liệu RC1. Đã câu được cá trong trình duyệt. Còn kiểm tra trên hai thiết bị cùng mạng.

@@ -39,6 +39,52 @@ assert.ok(doIt(0,'use'))
 assert.equal(room.state.food,1)
 assert.equal(room.state.stage,4)
 console.log('PASS distance, two slots, tree contention, market, shared harvest and sale')
+function testSideJobs(){
+ let now=Date.now()
+ const r=createRoom(null,()=>now,()=>0)
+ const [a,b]=r.state.players
+ const send=r.tickets.map((ticket,i)=>{
+  const {session}=r.request({join:true,ticket})
+  let seq=0
+  return (op,retry=false)=>{
+   if(!retry)seq++
+   return r.request({ticket,session,...r.state.players[i],cmd:{seq,op,rev:0}}).result.ok
+  }
+ })
+ const [one,two]=send
+ assert.ok(!one('cast')&&!one('reel'))
+ for(const p of [a,b])Object.assign(p,{x:11,z:6})
+ assert.ok(one('cast')&&!one('reel'))
+ assert.ok(one('cast')&&two('cast'))
+ now+=2800
+ assert.ok(one('reel')&&one('reel',true)&&two('reel'))
+ assert.equal(a.fish,1);assert.equal(b.fish,1)
+ assert.ok(!one('reel')&&!one('sellFish'))
+ one('cast');now+=5000
+ assert.ok(!one('reel'))
+ assert.ok(!one('accept'))
+ for(const p of [a,b])Object.assign(p,{x:2,z:9.6})
+ assert.ok(one('sellFish')&&!one('sellFish'))
+ assert.equal(a.coins,14);assert.equal(b.coins,10)
+ assert.ok(one('accept')&&two('accept'))
+ assert.ok(!one('deliver'))
+ a.logs=2;b.logs=2
+ assert.ok(one('deliver')&&one('deliver',true)&&!one('deliver'))
+ assert.ok(two('deliver'))
+ assert.equal(a.coins,20);assert.equal(b.coins,16)
+ assert.equal(a.logs+b.logs,0)
+ const back=createRoom(JSON.parse(JSON.stringify(r.state)))
+ assert.equal(back.state.players[0].contract,2)
+ assert.equal(back.state.players[1].fish,1)
+ const previous=JSON.parse(JSON.stringify(r.state))
+ for(const p of previous.players){delete p.fish;delete p.contract}
+ const migrated=createRoom(previous)
+ assert.equal(migrated.state.players[0].coins,20)
+ assert.equal(migrated.state.players[0].fish,0)
+ assert.equal(migrated.state.players[0].contract,0)
+ console.log('PASS two simultaneous catches, timing, resale, Mai, retries, RC1 migration')
+}
+testSideJobs()
 async function testHttp(){
  const port=String(20000+Math.floor(Math.random()*30000))
  const network=process.argv.includes('--network')

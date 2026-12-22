@@ -1,4 +1,4 @@
-# Làng nhỏ 1.0 RC1 · Hai người cùng làng
+# Làng nhỏ 1.0 RC2 · Hai người cùng làng
 
 ## Mở phòng
 
@@ -11,7 +11,13 @@
 
 WASD di chuyển, Shift chạy, Space nhảy, kéo chuột xoay camera, G đổi đồ họa, R về làng. Hai người có thể thay phiên nhau bấm E gần từng dấu vàng. Ruộng chỉ có 3 bó chung. Một người bán ở cối xay thì mỗi ví nhận 3 xu. Quán có một phần cuối giá 3 xu. Người mua trước ăn cơm và mở vụ mới cho cả hai. Người còn lại có thể mua táo ở sạp.
 
-F chặt cây, B mở túi, 1 bán gỗ và 2 mua táo ở sạp xanh, 3 ăn táo. Cây đã chặt mọc lại vào vụ mới. NPC đi lại theo cùng thời gian phòng. Hội thoại, nhiệm vụ Mai, nhà, nội thất và câu cá chỉ trong bản chơi đơn Play/index.html.
+F chặt cây, B mở túi, 1 bán gỗ và 2 mua táo ở sạp xanh, 3 ăn táo. Cây đã chặt mọc lại vào vụ mới. NPC đi lại theo cùng thời gian phòng. Nhà và nội thất chỉ có trong bản chơi đơn Play/index.html.
+
+## Việc riêng của mỗi người
+
+- Đứng sát bờ sông, tránh cầu. Bấm C thả câu. Khi thấy **Kéo ngay!**, bấm C lần nữa trong 2 giây. Bấm 4 tại sạp xanh để bán hết cá với giá 4 xu mỗi con.
+- Đến gần Mai, bấm T rồi Y để nhận việc. Bấm F gần cây để lấy đủ 2 gỗ. Quay lại gặp Mai, bấm T rồi Y giao gỗ nhận 6 xu một lần cho mỗi người.
+- Khi nâng cấp RC1, dừng phòng rồi giữ nguyên thư mục .studio và mở lại Choi-LAN.cmd. Mỗi chỗ bắt đầu với 0 cá và chưa nhận việc.
 
 ## Dữ liệu và giới hạn
 
