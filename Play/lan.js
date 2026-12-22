@@ -2,8 +2,8 @@
 function connectVillage(){
  const ticket=location.hash.slice(1)
  const slot='village-room-'+ticket
- const guest=character(0,9.6,0xa63d48,0xe59342)
- actors.push(guest.hero)
+ const peer=character(0,9.6,0xa63d48,0xe59342)
+ actors.push(peer.hero)
  const tag=document.createElement('div')
  tag.className='person'
  document.body.append(tag)
@@ -21,31 +21,43 @@ function connectVillage(){
  const sessionKey=()=>{try{return sessionStorage.getItem(slot)}catch{return null}}
  let session=sessionKey(),live=false,cmd=null,seq=0,revision=-1,resetting=false,ready=false
  let other=null,extras=[],connected=false,latest=0,nowName=''
+ let partner=null,waiting=false,nights=null
  const seen=new Set()
- guest.hero.visible=guest.hero.userData.shade.visible=false
+ peer.hero.visible=peer.hero.userData.shade.visible=false
  function apply(d,joining){
   const a=d.state,p=a.players[d.i]
   if(joining||d.correct){
    pos.set(p.x,.03,p.z);speedY=0
    if(joining)hero.rotation.y=p.angle
   }
+  const me=d.rooms[d.i]
+  const wasTogether=inside&&partner
+  partner=d.online[1-d.i]?d.rooms[1-d.i]:null
+  if(me&&partner&&!wasTogether)peer.hero.position.set(partner.x,.1,partner.z)
+  waiting=!!me?.ready
+  const entering=me&&!inside
+  if(entering){startRoom();room.add(peer.hero,peer.hero.userData.shade)}
+  if(!me&&inside){inside=false;keys.clear();scene.add(peer.hero,peer.hero.userData.shade)}
+  if(me&&(entering||d.correct||layout!==a.layout))rp.set(me.x,.1,me.z)
+  if(nights!==null&&a.nights!==nights&&inside)energy=100
+  nights=a.nights
   if(revision!==a.rev){
+   if(style!==a.style||layout!==a.layout){style=a.style;layout=a.layout;decorate()}
    revision=a.rev
    stored=a.stored
    if(a.home&&!home){plan=null;setHome(a.home);keys.clear()}
    stage=a.stage;round=a.round;food=a.food;count=Math.min(stage,3)
    crops.forEach((c,i)=>c.scale.y=i<stage?.17:1)
-   for(const i of seen)if(!a.cut.includes(i))fell(forest[i],false)
-   seen.clear()
-   for(const i of a.cut){seen.add(i);fell(forest[i],true)}
+   for(const i of seen)if(!a.cut.includes(i)){fell(forest[i],false);seen.delete(i)}
+   for(const i of a.cut)if(!seen.has(i)){seen.add(i);fell(forest[i],true)}
    coins=p.coins;logs=p.logs;fish=p.fish;contract=p.contract;apples=p.apples;hunger=p.hunger
   }
   minutes=a.minutes
   extras=d.npc
   other=d.online[1-d.i]?a.players[1-d.i]:null
-  if(other&&(!guest.hero.visible||guest.hero.position.distanceTo(other)>4))guest.hero.position.set(other.x,other.y,other.z)
+  if(!inside&&other&&(!peer.hero.visible||peer.hero.position.distanceTo(other)>4))peer.hero.position.set(other.x,other.y,other.z)
   nowName=other?other.name:'Chờ bạn vào'
-  const status='LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+a.event
+  const status='LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+(!inside&&partner?.ready?'Đang chờ ngủ · H về nhà':a.event)
   if(badge.textContent!==status)badge.textContent=status
   if(cmd&&d.seq>=cmd.seq){
    const result=d.result||{ok:false,msg:'Không thể đồng bộ'}
@@ -66,7 +78,7 @@ function connectVillage(){
  async function sync(join=false){
   try{
    const r=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3500),
-    body:JSON.stringify({ticket,session,join,name:input.value,x:pos.x,z:pos.z,y:pos.y,angle:hero.rotation.y,cmd,reset:resetting})})
+    body:JSON.stringify({ticket,session,join,name:input.value,rx:rp.x,rz:rp.z,ra:guest.hero.rotation.y,x:pos.x,z:pos.z,y:pos.y,angle:hero.rotation.y,cmd,reset:resetting})})
    const d=await r.json()
    if(!r.ok){
     live=false;ready=false;connected=false;cmd=null;keys.clear();panel.style.display='grid';error.textContent=d.error;button.disabled=false
@@ -91,6 +103,11 @@ function connectVillage(){
  }
  function key(e){
   if(!ready||!connected||!live)return true
+  if(inside){
+   const op={Escape:'exit',KeyH:'exit',KeyM:'color',KeyL:'layout',KeyE:'sleep'}[e.code]
+   if(op&&!e.repeat)send(op)
+   return !['KeyW','KeyA','KeyS','KeyD','KeyG'].includes(e.code)
+  }
   if(plan){
    if(!e.repeat&&!cmd){
     if(e.code==='Enter'){
@@ -127,7 +144,7 @@ function connectVillage(){
   }
   if(atDoor()&&['KeyE','KeyZ','KeyX'].includes(e.code)){
    if(!e.repeat){
-    if(e.code==='KeyE')note('Z cất gỗ · X lấy gỗ')
+    if(e.code==='KeyE')send('enter')
     else send(e.code==='KeyZ'?'deposit':'withdraw')
    }
    return true
@@ -138,14 +155,26 @@ function connectVillage(){
   if(op){if(!e.repeat)send(op);return true}
   return false
  }
+ function indoor(dt){
+  const h=peer.hero
+  h.visible=h.userData.shade.visible=!!partner&&connected
+  if(h.visible){
+   const k=1-Math.exp(-18*dt)
+   h.position.x+=(partner.x-h.position.x)*k
+   h.position.z+=(partner.z-h.position.z)*k
+   h.position.y=.1;h.rotation.y=partner.angle
+   h.userData.shade.position.set(h.position.x,.13,h.position.z)
+  }
+  return waiting?'Đang chờ bạn ngủ · E hủy':partner?.ready?'Bạn đang chờ · E cạnh giường để ngủ':''
+ }
  function draw(dt,set){
   const active=connected&&performance.now()-latest<3000
-  guest.hero.visible=guest.hero.userData.shade.visible=active&&!!other
+  peer.hero.visible=peer.hero.userData.shade.visible=active&&!!other&&!partner
   tag.hidden=true
-  if(guest.hero.visible){
-   const v=guest.hero.position,walking=Math.hypot(other.x-v.x,other.z-v.z)>.04
-   v.lerp(other,1-Math.exp(-16*dt));guest.hero.rotation.y=other.angle
-   for(const {leg,arm,k} of guest.limbs){leg.rotation.x=walking?k*Math.sin(time*10)*.6:0;arm.rotation.x=-leg.rotation.x}
+  if(peer.hero.visible){
+   const v=peer.hero.position,walking=Math.hypot(other.x-v.x,other.z-v.z)>.04
+   v.lerp(other,1-Math.exp(-16*dt));peer.hero.rotation.y=other.angle
+   for(const {leg,arm,k} of peer.limbs){leg.rotation.x=walking?k*Math.sin(time*10)*.6:0;arm.rotation.x=-leg.rotation.x}
    vector.copy(v);vector.y+=2.22;vector.project(cam)
    if(Math.abs(vector.x)<.95&&Math.abs(vector.y)<.95&&Math.abs(vector.z)<1){
     tag.hidden=false;tag.textContent=nowName
@@ -155,7 +184,7 @@ function connectVillage(){
   if(!ready)$('social').hidden=true
   set('save',active?'LAN · Máy chủ lưu':'LAN · Chưa kết nối')
   if(plan){$('prompt').hidden=true;return}
-  if(!$('porch').hidden)set('porch','NHÀ CHUNG · Kho '+stored+' gỗ · Túi '+logs+' gỗ\nZ  Cất 1 gỗ　　 X  Lấy 1 gỗ')
+  if(!$('porch').hidden)set('porch','NHÀ CHUNG · Kho '+stored+' gỗ · Túi '+logs+' gỗ\nE  Vào nhà　 Z  Cất 1 gỗ　　 X  Lấy 1 gỗ')
   if(stage>=3){
    const action=stage===3?'Bán lúa · mỗi người +3 xu':'Mua phần cuối · 3 xu'
    set('spot',action+' · '+Math.ceil(distance())+' m')
@@ -177,5 +206,5 @@ function connectVillage(){
    arm.rotation.x=-leg.rotation.x
   }
  }
- return {key,draw,resident,send}
+ return {indoor,key,draw,resident,send}
 }

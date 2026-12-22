@@ -21,3 +21,7 @@ Hai phiên trên một máy đã qua kiểm tra LAN. Kiểm thử máy chủ xá
 ## RC3
 
 Nhà và kho chung. Chạy node Tests/lan-client.cjs để thử phím trong cảnh 3D không GPU và node Tests/lan.cjs để thử tranh lô, kho và tải lại. Còn thử hai máy thật cùng chọn đất và kiểm tra nhà sau khi mở phòng lại.
+
+## RC4
+
+Đạt test.ps1, node Tests/lan.cjs --network, node Tests/lan-client.cjs và node Tests/village3d.cjs. Kiểm thử hai phiên trên một máy, gồm chờ ngủ, hủy, khách offline, lưu bố trí và giờ. Đã giảm cập nhật giao diện lặp và giới hạn vẽ ở chế độ nhẹ trên màn hình tần số cao. Chưa đo FPS trên GPU hoặc thử hai máy riêng.

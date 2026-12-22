@@ -10,13 +10,17 @@ function createRoom(old,clock=Date.now,random=Math.random){
   p.fish??=0
   p.contract??=0
  }
+ state.style??=0
+ state.layout??=0
+ state.nights??=0
+ world.arrange(state.layout)
  state.stored??=0
  if(state.home)world.setHome(state.home)
  const tickets=[token(),token()]
  const sessions=[null,null]
  let npc=world.advance(0)
  function tick(dt){
-  if(sessions.some(s=>s&&Date.now()-s.seen<6000)){
+  if(sessions.some(s=>s&&clock()-s.seen<6000)){
    state.minutes+=dt*2
    npc=world.advance(dt)
   }
@@ -25,6 +29,48 @@ function createRoom(old,clock=Date.now,random=Math.random){
   const near=([x,z],radius)=>Math.hypot(x-p.x,z-p.z)<=radius
   const fail=msg=>({ok:false,msg})
   const done=(msg,energy=0)=>{state.rev++;state.event=p.name+' · '+msg;return {ok:true,msg,energy}}
+  if(cmd.op==='enter'&&state.home&&!s.room){
+   const l=world.lots[state.home.lot]
+   if(!near([l.x+l.face*3.45,l.z],1.8))return fail('Đến cửa nhà chung')
+   s.cast=null
+   s.room={x:p===state.players[0]?-.6:.6,z:2.55,angle:0}
+   return {ok:true,msg:'Vào nhà chung'}
+  }
+  if(s.room){
+   if(cmd.op==='exit'){
+    s.room=null
+    return {ok:true,msg:'Ra sân'}
+   }
+   if(cmd.rev!==state.rev)return fail('Phòng vừa thay đổi. Thử lại nhé.')
+   if(cmd.op==='color'){
+    state.style=(state.style+1)%world.themes.length
+    return done('Đổi màu phòng')
+   }
+   if(cmd.op==='layout'){
+    state.layout=1-state.layout
+    world.arrange(state.layout)
+    for(const a of sessions)if(a?.room){
+     a.room.ready=false
+     if(!world.freeRoom(a.room.x,a.room.z))Object.assign(a.room,{x:0,z:1.8})
+    }
+    return done('Đổi bố trí')
+   }
+   if(cmd.op==='sleep'&&world.nearBed(s.room.x,s.room.z)){
+    s.room.ready=!s.room.ready
+    if(!s.room.ready)return {ok:true,msg:'Đã hủy chờ ngủ'}
+    const awake=sessions.filter(a=>a&&now-a.seen<6000)
+    if(!awake.every(a=>a.room?.ready))return {ok:true,msg:'Chờ bạn cùng ngủ · E hủy'}
+    for(const a of awake){
+     a.room.ready=false
+     const q=state.players[sessions.indexOf(a)]
+     q.hunger=Math.min(100,q.hunger+12)
+    }
+    state.minutes=(Math.floor(state.minutes/1440)+1)*1440+420
+    state.nights++
+    return done('Cả nhà thức dậy lúc 07:00')
+   }
+   return fail('Đến cạnh giường để ngủ')
+  }
   const bank=Math.abs(p.z-2)>2.1&&((p.x>=9.6&&p.x<=11.8)||(p.x>=17.2&&p.x<=19.4))
   if(cmd.op==='cast'){
    if(!bank||p.y>.05)return fail('Đứng sát bờ và tránh cầu')
@@ -123,12 +169,19 @@ function createRoom(old,clock=Date.now,random=Math.random){
   if(body.join){
    if(s&&s.id!==body.session&&now-s.seen<6000)throw Error('Chỗ này đang được dùng. Đóng tab cũ và chờ 6 giây.')
    if(!s||s.id!==body.session)s=sessions[i]={id:token(),seq:0,seen:now,budget:0}
-   s.cast=null
+   s.cast=null;s.room=null
    const name=String(body.name||'').trim().slice(0,18)
    if(name)p.name=name
   }else if(!s||body.session!==s.id)throw Error('Vui lòng vào lại phòng')
   let correct=false
-  if(!body.join){
+  if(now-s.seen>=6000&&s.room)s.room.ready=false
+  if(!body.join&&s.room){
+   const r=s.room,{rx,rz,ra}=body
+   if([rx,rz,ra].every(Number.isFinite)&&world.freeRoom(rx,rz)){
+    Object.assign(r,{x:rx,z:rz,angle:ra})
+    if(!world.nearBed(rx,rz))r.ready=false
+   }else correct=true
+  }else if(!body.join){
    const {x,z,y,angle}=body
    s.budget=Math.min(2,s.budget+(now-s.seen)*.008)
    const d=Math.hypot(x-p.x,z-p.z)
@@ -146,7 +199,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
   if(correct&&body.cmd&&body.cmd.seq===s.seq+1){
    s.seq++;s.result={ok:false,msg:'Vị trí vừa đồng bộ. Vui lòng thử lại.'}
   }
-  return {state,npc,i,bite:s.cast?s.cast.bite-now:null,session:s.id,correct,seq:s.seq,result:s.result,
+  return {state,npc,i,rooms:sessions.map(a=>a?.room||null),bite:s.cast?s.cast.bite-now:null,session:s.id,correct,seq:s.seq,result:s.result,
    online:sessions.map(a=>!!a&&now-a.seen<6000)}
  }
  return {state,tickets,request,tick}

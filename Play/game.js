@@ -715,9 +715,11 @@ function roomFrame(dt){
   Object.assign(roomCam,{left:-half*aspect,right:half*aspect,top:half,bottom:-half})
   roomCam.updateProjectionMatrix()
  }
- const text=besideBed()?'E　Ngủ tới 07:00 ngày mai':'WASD　Đi tới giường bên '+(layout?'phải':'trái')
- $('indoor').textContent=text+'　·　Đói '+hunger+'%\nM　Đổi màu · '+themes[style][0]+'　　 L　Đổi bố trí　　 Esc　Ra ngoài'
- if(time>notice)$('toast').textContent=''
+ const hint=lan&&lan.indoor(dt)
+ const text=hint||(besideBed()?'E　Ngủ tới 07:00 ngày mai':'WASD　Đi tới giường bên '+(layout?'phải':'trái'))
+ const info=text+'　·　Đói '+hunger+'%\nM　Đổi màu · '+themes[style][0]+'　　 L　Đổi bố trí　　 Esc　Ra ngoài'
+ if($('indoor').textContent!==info)$('indoor').textContent=info
+ if(time>notice&&$('toast').textContent)$('toast').textContent=''
  if(time>saveTime){save();saveTime=time+3}
  renderer.render(room,roomCam)
 }
@@ -912,6 +914,7 @@ function frame(dt){
 let last=performance.now()
 let frames=0,since=last
 function loop(now){
+ if(lite&&now-last<10&&frames>0){requestAnimationFrame(loop);return}
  frame(Math.min(.06,(now-last)/1000));last=now
  frames++
  if(now-since>=1000){

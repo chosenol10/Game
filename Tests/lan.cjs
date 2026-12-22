@@ -118,6 +118,47 @@ function testHouse(){
  console.log('PASS shared house, cost, occupied lot, storage and restart')
 }
 testHouse()
+function testIndoor(){
+ let now=1000
+ const r=createRoom(null,()=>now),ps=r.state.players
+ ps[0].logs=6
+ const [a,b]=r.tickets.map((ticket,i)=>{
+  const {session}=r.request({ticket,join:true})
+  let seq=0
+  return (op,rx=0,rz=1,rev=r.state.rev)=>r.request({ticket,session,...ps[i],rx,rz,ra:0,cmd:{op,lot:0,roof:1,rev,seq:++seq}})
+ })
+ assert.ok(!b('enter').result.ok)
+ assert.ok(a('build').result.ok)
+ assert.ok(!a('enter').result.ok)
+ for(const f of [a,b]){
+  assert.ok(f('returnHome').result.ok)
+  assert.ok(f('enter').result.ok)
+ }
+ assert.ok(!a('sleep').result.ok)
+ assert.ok(!a('deposit').result.ok)
+ assert.ok(a('color').result.ok)
+ assert.ok(b('layout').result.ok)
+ assert.ok(a('sleep',3,1).rooms[0].ready)
+ assert.equal(r.state.minutes,480)
+ assert.ok(!a('sleep',3,1).rooms[0].ready)
+ assert.ok(a('sleep',3,1).rooms[0].ready)
+ const rev=r.state.rev
+ assert.ok(b('sleep',3,1).result.ok)
+ assert.equal(r.state.minutes,1860)
+ assert.deepEqual(ps.map(p=>p.hunger),[67,67])
+ assert.ok(!a('sleep',3,1,rev).result.ok)
+ assert.equal(r.state.nights,1)
+ assert.ok(!b('exit').rooms[1])
+ const saved=createRoom(structuredClone(r.state))
+ assert.equal(saved.state.layout,1)
+ assert.equal(saved.state.style,1)
+ assert.equal(saved.state.minutes,1860)
+ now+=7000
+ assert.ok(a('sleep',3,1).result.ok)
+ assert.equal(r.state.nights,2)
+ console.log('PASS two-player sleep, cancel, stale request, offline guest, interior persistence')
+}
+testIndoor()
 async function testHttp(){
  const port=String(20000+Math.floor(Math.random()*30000))
  const network=process.argv.includes('--network')

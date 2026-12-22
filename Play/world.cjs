@@ -11,7 +11,7 @@ module.exports=function world(){
   document:{body:{append(){}},getElementById:()=>({style:{}})},
   requestAnimationFrame(){},onresize:null,onkeydown:null,onkeyup:null,onblur:null})
  for(const f of ['rules','game'])vm.runInContext(fs.readFileSync(__dirname+'/'+f+'.js','utf8'),context)
- return vm.runInContext(`({lots,roofs,priceWood,setHome,cabinWall,walk,forest,goals,meal,advance(dt){
+ return vm.runInContext(`({freeRoom,themes,arrange(n){layout=n;decorate()},nearBed(x,z){rp.set(x,.1,z);return besideBed()},lots,roofs,priceWood,setHome,cabinWall,walk,forest,goals,meal,advance(dt){
    time+=dt
    for(const v of villagers)advanceResident(v,dt)
    return villagers.map(v=>[v.hero.position.x,v.hero.position.z,v.hero.rotation.y,v.state])
