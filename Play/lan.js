@@ -1,6 +1,6 @@
 'use strict'
 function connectVillage(){
- const version='RC6'
+ const version='RC7'
  document.title='Làng nhỏ · '+version+' · LAN'
  let servings=0
  const plates=[-.73,-.09].map(x=>{
@@ -31,10 +31,37 @@ function connectVillage(){
  board.style.cssText='position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,84vw);max-height:78vh;overflow:auto;padding:24px;border:1px solid #d2b780;border-radius:22px;background:#12392ffb;color:#fff5da;box-shadow:0 16px 50px #092d2566;line-height:1.6'
  document.body.append(board)
  let jobs=[],job=null,completed=[]
+ let bonds=[],socialOpen=false,first=false,lastMap=0
+ const gifts=['táo','cá','gỗ']
+ const perks=['Táo giá 1 xu','Bán lúa thêm 1 xu','Ca nông dân thêm 1 xu']
+ const hearts=i=>'♥'.repeat(bonds[i].points)+'♡'.repeat(5-bonds[i].points)
+ function showFriends(){
+  socialOpen=true;keys.clear();opened=false;lastMap=time
+  board.innerHTML='<small>LÀNG NHỎ　/　SỔ QUAN HỆ</small><h2>Người trong làng</h2>'+
+   villagers.map((v,i)=>{
+    const p=v.hero.position
+    return '<p><b style="color:#ffce88">'+v.name+'　'+hearts(i)+'</b>　<span id="friend'+i+'">'+angleTo(p.x,p.z)+' '+Math.ceil(pos.distanceTo(p))+' m</span><br>'+v.job+' · Thích '+gifts[i]+' · '+(bonds[i].points>=3?'Đã mở':'3 ♥')+' · '+perks[i]+'</p>'
+   }).join('')+'T trò chuyện +1 ♥ · P tặng quà +2 ♥<br>Mỗi cách tăng điểm một lần mỗi ngày.<button data-code="Escape">N / Esc　Đóng</button>'
+  board.hidden=false
+ }
+ function conversation(){
+  const i=villagers.indexOf(talking),b=bonds[i]
+  const day=Math.floor(minutes/1440),gifted=b.gift===day
+  const greeting=first?'Chào bạn mới! ':b.points>=3?'Mừng bạn ghé chơi! ':'Lại gặp bạn rồi! '
+  let line
+  if(i===0)line=contract===2?'Nhờ bạn sửa sạp mà mình bán hàng yên tâm hơn rồi.':contract===1?'Bạn mang đủ hai khúc gỗ chưa?':'Mình cần 2 gỗ sửa sạp. Mình trả 6 xu nhé?'
+  if(i===1)line=stage===3?'Lúa đủ rồi! Ghé cối xay bán nhé.':completed[2]?'Nghe nói bạn câu cá giỏi. Mình thích cá lắm!':'Cối xay nằm ở cuối đường đất, ngay dưới cánh quạt.'
+  if(i===2)line=completed[0]?'Mình nhớ bạn đã làm '+completed[0]+' ca ở ruộng. Cảm ơn bạn!':stage<3?'Lúa chín rồi. Bấm V nhận ca trước khi gặt nhé!':'Ăn cơm ở quán mái đỏ để bắt đầu vụ mới nhé.'
+  const gift=b.points>=5?'Đã thân thiết':gifted?'Đã nhận quà hôm nay':'P  Tặng 1 '+gifts[i]+' · Có '+[apples,fish,logs][i]
+  const quest=i===0&&contract<2?(contract?'Y  Giao 2 gỗ　':'Y  Nhận việc　'):''
+  return talking.name+' · '+talking.job+'　'+hearts(i)+'\n'+greeting+line+'\n'+(b.points>=3?'Đã mở':'3 ♥')+' · '+perks[i]+'\n'+gift+'　'+quest+'T / Esc  Đóng'
+ }
  function showJobs(){
+  socialOpen=false
   keys.clear();opened=false
-  const rows=jobs.map((j,i)=>`<button type="button" data-code="Digit${i+1}"><b>${i+1}　${j.name} · +${j.pay} xu</b><br>${j.task} · Đã xong ${completed[i]} ca</button>`).join('')
-  const j=jobs[job?.id]
+  const offers=jobs.map((j,i)=>({...j,pay:j.pay+Number(i===0&&bonds[2].points>=3)}))
+  const rows=offers.map((j,i)=>`<button type="button" data-code="Digit${i+1}"><b>${i+1}　${j.name} · +${j.pay} xu</b><br>${j.task} · Đã xong ${completed[i]} ca</button>`).join('')
+  const j=offers[job?.id]
   const active=j?`<h2>${j.name} · ${job.count}/${j.target}</h2><p>${j.task} · ${j.pay} xu</p><p>${j.hint}</p>`+
    (job.count>=j.target?'<button data-code="Enter">Enter　Nhận lương</button>':'<button data-code="KeyX">X　Bỏ ca và xóa tiến độ ca này</button>'):rows
   board.innerHTML='<small>LÀNG NHỎ　/　VIỆC LÀM</small>'+(j?'':'<h2>Chọn ca làm</h2>')+active+'<button data-code="Escape">Esc　Về làng chơi tiếp</button>'
@@ -75,9 +102,10 @@ function connectVillage(){
   if(me&&(entering||d.correct||layout!==a.layout))rp.set(me.x,.1,me.z)
   if(nights!==null&&a.nights!==nights&&inside)energy=100
   nights=a.nights
-  if(joining){jobs=d.jobs;board.hidden=true}
+  if(joining){jobs=d.jobs;board.hidden=true;talking=null}
   if(revision!==a.rev||joining){
    job=p.job;completed=p.completed
+   bonds=p.bonds
    if(style!==a.style||layout!==a.layout){style=a.style;layout=a.layout;decorate()}
    revision=a.rev
    stored=a.stored
@@ -98,10 +126,11 @@ function connectVillage(){
   const status=version+' · LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+(!inside&&partner?.ready?'Đang chờ ngủ · H về nhà':a.event)
   const task=jobs[job?.id]
   const work=task?task.name+' '+job.count+'/'+task.target+(job.count>=task.target?' · V nhận lương':' · V xem ca'):'V  Việc làm'
-  const label=inside?status:status+'\n'+work
+  const label=inside?status:status+'\n'+work+' · N Quan hệ'
   if(badge.textContent!==label)badge.textContent=label
   if(cmd&&d.seq>=cmd.seq){
    const result=d.result||{ok:false,msg:'Không thể đồng bộ'}
+   if(cmd.op==='chat'&&!result.ok)talking=null
    if(cmd.op==='returnHome'&&result.ok)goHome()
    if(cmd.op==='build'&&!result.ok&&plan)buildKey('Escape')
    if(result.ok)energy=Math.max(0,Math.min(100,energy+(result.energy||0)))
@@ -119,7 +148,7 @@ function connectVillage(){
  async function sync(join=false){
   try{
    const r=await fetch('/sync',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3500),
-    body:JSON.stringify({ticket,session,join,name:input.value,rx:rp.x,rz:rp.z,ra:guest.hero.rotation.y,x:pos.x,z:pos.z,y:pos.y,angle:hero.rotation.y,cmd,reset:resetting})})
+    body:JSON.stringify({ticket,session,join,chat:villagers.indexOf(talking),name:input.value,rx:rp.x,rz:rp.z,ra:guest.hero.rotation.y,x:pos.x,z:pos.z,y:pos.y,angle:hero.rotation.y,cmd,reset:resetting})})
    const d=await r.json()
    if(!r.ok){
     live=false;ready=false;connected=false;cmd=null;keys.clear();board.hidden=true;panel.style.display='grid';error.textContent=d.error;button.disabled=false
@@ -146,6 +175,10 @@ function connectVillage(){
   if(!ready||!connected||!live)return true
   if(!board.hidden){
    if(e.repeat||cmd)return true
+   if(socialOpen){
+    if(['KeyN','Escape'].includes(e.code))board.hidden=true
+    return true
+   }
    const id=['Digit1','Digit2','Digit3'].indexOf(e.code)
    if(!job&&id>=0){send('takeJob');cmd.job=id}
    else if(job&&e.code==='Enter'&&job.count>=jobs[job.id].target)send('claimJob')
@@ -168,6 +201,10 @@ function connectVillage(){
    return true
   }
   if(talking){
+   if(e.code==='KeyP'){
+    if(!e.repeat&&!cmd){send('gift');cmd.npc=villagers.indexOf(talking)}
+    return true
+   }
    if(e.code==='KeyY'&&talking===villagers[0]){
     if(!e.repeat&&!cmd&&contract<2){send(contract?'deliver':'accept');talking=null}
     return true
@@ -181,6 +218,21 @@ function connectVillage(){
     return true
    }
    return false
+  }
+  if(e.code==='KeyN'){
+   if(!e.repeat&&!cmd)showFriends()
+   return true
+  }
+  if(e.code==='KeyT'){
+   if(!e.repeat&&!cmd){
+    speak()
+    if(talking){
+     const i=villagers.indexOf(talking)
+     first=bonds[i].chat<0
+     send('chat');cmd.npc=i
+    }
+   }
+   return true
   }
   if(e.code==='KeyV'){
    if(!e.repeat&&!cmd)showJobs()
@@ -226,6 +278,13 @@ function connectVillage(){
   return besideBed()?'E  Ngủ tới 07:00 ngày mai':'WASD · Giường '+(layout?'phải':'trái')+' · Bàn '+(layout?'trái':'phải')+(servings?' còn '+servings+' phần':' để nấu cá')
  }
  function draw(dt,set){
+  if(socialOpen&&!board.hidden&&time-lastMap>.35){
+   lastMap=time
+   villagers.forEach((v,i)=>{
+    const p=v.hero.position
+    set('friend'+i,angleTo(p.x,p.z)+' '+Math.ceil(pos.distanceTo(p))+' m')
+   })
+  }
   const active=connected&&performance.now()-latest<3000
   peer.hero.visible=peer.hero.userData.shade.visible=active&&!!other&&!partner
   tag.hidden=true
@@ -242,9 +301,19 @@ function connectVillage(){
   if(!ready)$('social').hidden=true
   set('save',active?'LAN · Máy chủ lưu':'LAN · Chưa kết nối')
   if(plan){$('prompt').hidden=true;return}
+  if(talking){$('social').hidden=true;set('dialog',conversation());return}
+  if(ready&&!cast&&!cutting&&!opened&&board.hidden&&time>notice){
+   const v=nearestPerson(),i=villagers.indexOf(v)
+   if(v&&bonds[i].points>=3&&v!==lastFriend){
+    lastFriend=v
+    note(v.name+' · '+[hunger>60?'Đói rồi à? Táo của bạn chỉ 1 xu thôi!':'Ghé sạp mình nhé!',stage===3?'Mang lúa qua đây, mình trả thêm 1 xu!':'Hẹn bạn ở cối xay!',job?.id===0?'Mình để dành tiền công thêm cho bạn rồi!':'Vào ca gặt cùng mình nhé!'][i])
+   }
+   if(!v)lastFriend=null
+  }
+  if(market()&&bonds[0]?.points>=3)set('prompt','1　Bán gỗ · 2　Mua táo giá bạn bè 1 xu')
   if(!$('porch').hidden)set('porch','NHÀ CHUNG · Kho '+stored+' gỗ · Túi '+logs+' gỗ\nE  Vào nhà　 Z  Cất 1 gỗ　　 X  Lấy 1 gỗ')
   if(stage>=3){
-   const action=stage===3?'Bán lúa · mỗi người +3 xu':'Mua phần cuối · 3 xu'
+   const action=stage===3?'Bán lúa · bạn +'+(bonds[1]?.points>=3?4:3)+' xu':'Mua phần cuối · 3 xu'
    set('spot',action+' · '+Math.ceil(distance())+' m')
    if(distance()<=1.8)set('prompt','E　'+action)
   }
@@ -254,6 +323,7 @@ function connectVillage(){
   }
   if($('pack').hidden===false)set('pack',logs+' gỗ · '+apples+' táo · '+fish+' cá · Lúa chung '+count+'/3\n1 Bán gỗ · 2 Mua táo · 3 Ăn táo\n4 Bán cá · 4 xu/con')
  }
+ let lastFriend=null
  function resident(v,i,dt){
   const p=extras[i]
   if(!p){v.state='Chờ vào làng';return}

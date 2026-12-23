@@ -121,6 +121,51 @@ function testCareers(){
  console.log('PASS individual jobs, invalid claim, duplicate payout, reload and new shifts')
 }
 testCareers()
+function testFriendship(){
+ const r=createRoom(),[a,b]=r.state.players
+ const [one,two]=r.tickets.map((ticket,i)=>{
+  const {session}=r.request({join:true,ticket})
+  let seq=0
+  return (op,npc,retry=false)=>r.request({ticket,session,...r.state.players[i],chat:npc,
+   cmd:{op,npc,job:0,rev:r.state.rev,seq:retry?seq:++seq}})
+ })
+ assert.ok(!one('chat',2).result.ok)
+ for(const p of [a,b])Object.assign(p,{x:2,z:9.6,apples:2})
+ assert.ok(!one('gift',0).result.ok)
+ one('chat',0);two('chat',0);r.tick(.1)
+ assert.equal(one('chat',0).npc[0][3],'Trò chuyện')
+ assert.ok(one('gift',0).result.ok&&one('gift',0,true).result.ok)
+ assert.ok(!one('gift',0).result.ok)
+ assert.equal(a.apples,1)
+ assert.deepEqual([a.bonds[0].points,b.bonds[0].points],[3,1])
+ one('buy');two('buy');r.tick(.1)
+ assert.deepEqual([a.coins,b.coins],[9,8])
+ r.state.minutes+=1440
+ one('chat',0);one('gift',0)
+ assert.equal(a.bonds[0].points,5)
+ Object.assign(a,{x:-1.35,z:6.4,fish:1})
+ one('chat',1);one('gift',1)
+ Object.assign(a,{x:-5,z:2.5,logs:1})
+ one('chat',2);one('gift',2)
+ assert.deepEqual(a.bonds.map(v=>v.points),[5,3,3])
+ one('takeJob')
+ for(const x of [-3.55,-5.83,-8.11]){
+  Object.assign(a,{x,z:5.9})
+  assert.ok(one('use').result.ok)
+ }
+ one('claimJob')
+ assert.equal(a.coins,15)
+ Object.assign(a,{x:-5,z:-8.3});one('use')
+ assert.deepEqual([a.coins,b.coins],[19,11])
+ const saved=structuredClone(r.state)
+ delete saved.players[1].bonds
+ saved.players[1].contract=2
+ const back=createRoom(saved)
+ assert.deepEqual(back.state.players[0].bonds,a.bonds)
+ assert.equal(back.state.players[1].bonds[0].points,1)
+ console.log('PASS NPC attention, daily gifts, two friendships, perks, restart and migration')
+}
+testFriendship()
 function testHouse(){
  const r=createRoom(),ps=r.state.players
  function client(i){

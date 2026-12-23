@@ -1,4 +1,4 @@
-# Làng nhỏ 1.0 RC6 · Hai người cùng làng
+# Làng nhỏ 1.0 RC7 · Hai người cùng làng
 
 ## Mở phòng
 
@@ -6,6 +6,18 @@
 2. Mở đường dẫn **CHU PHONG** trên máy chủ nếu trình duyệt chưa tự mở. Nhập tên và bấm **Vào làng**.
 3. Gửi riêng đúng một đường dẫn **MOI BAN** cho bạn cùng mạng Wi-Fi hoặc Ethernet. Nếu có nhiều địa chỉ, chọn địa chỉ IPv4 của kết nối đang dùng. Máy khách chỉ cần trình duyệt WebGL và bàn phím. Nếu không kết nối được, kiểm tra hai máy có cùng mạng riêng, mạng có cô lập thiết bị không và Node có được phép nhận kết nối riêng ở cổng TCP 4780 không. Không cần mở cổng trên router.
 4. Kiểm tra góc trái hiển thị **LAN 2/2** và tên người còn lại. Để ra khỏi phòng, đóng tab. Chờ 6 giây trước khi mở lại cùng liên kết nếu bị báo chỗ đang dùng. Chủ phòng dùng Ctrl+C để lưu và dừng. Khi mở lại sẽ có liên kết mới.
+
+## Quan hệ với dân làng · RC7
+
+Ngoài trời, bấm N để xem hướng và khoảng cách tới từng người. Lại gần và bấm T để nói chuyện, P trong hội thoại để tặng một món trong túi. T hoặc Esc đóng hội thoại. Mỗi ngày trong game, lần trò chuyện đầu tiên tăng 1 tim và lần tặng quà tăng 2 tim cho từng người. Tối đa 5 tim. Hoàn thành việc giao gỗ cho Mai được thêm 1 tim, kể cả khi dùng dữ liệu cũ.
+
+| Cư dân | Quà | Ưu đãi từ 3 tim |
+|---|---|---|
+| Mai | Táo | Giá táo còn 1 xu |
+| An | Cá | Thêm 1 xu khi cả làng bán lúa |
+| Lan | Gỗ | Thêm 1 xu khi nhận lương ca nông dân |
+
+Quan hệ lưu riêng theo chỗ chủ và khách. Cư dân dừng khi nói chuyện và tiếp tục lộ trình khi bạn rời đi. Lời thoại theo quy tắc trong game, không cần dịch vụ AI bên ngoài.
 
 ## Việc làm · RC6
 
@@ -21,7 +33,7 @@ Mỗi người nhận một ca riêng. Chỉ hành động thành công sau khi 
 
 ## Mục tiêu chung
 
-WASD di chuyển, Shift chạy, Space nhảy, kéo chuột xoay camera, G đổi đồ họa, R về làng. Hai người có thể thay phiên nhau bấm E gần từng dấu vàng. Ruộng chỉ có 3 bó chung. Một người bán ở cối xay thì mỗi ví nhận 3 xu. Quán có một phần cuối giá 3 xu. Người mua trước ăn cơm và mở vụ mới cho cả hai. Người còn lại có thể mua táo ở sạp.
+WASD di chuyển, Shift chạy, Space nhảy, kéo chuột xoay camera, G đổi đồ họa, R về làng. Hai người có thể thay phiên nhau bấm E gần từng dấu vàng. Ruộng chỉ có 3 bó chung. Một người bán ở cối xay thì mỗi ví nhận 3 xu cơ bản. Quán có một phần cuối giá 3 xu. Người mua trước ăn cơm và mở vụ mới cho cả hai. Người còn lại có thể mua táo ở sạp.
 
 F chặt cây, B mở túi, 1 bán gỗ và 2 mua táo ở sạp xanh, 3 ăn táo. Cây đã chặt mọc lại vào vụ mới. NPC đi lại theo cùng thời gian phòng.
 

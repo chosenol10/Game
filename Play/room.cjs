@@ -19,6 +19,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
   p.contract??=0
   p.job??=null
   p.completed??=[0,0,0]
+  p.bonds??=[0,1,2].map(i=>({points:i===0&&p.contract===2?1:0,chat:-1,gift:-1}))
  }
  state.style??=0
  state.layout??=0
@@ -33,7 +34,11 @@ function createRoom(old,clock=Date.now,random=Math.random){
  function tick(dt){
   if(sessions.some(s=>s&&clock()-s.seen<6000)){
    state.minutes+=dt*2
-   npc=world.advance(dt)
+   const listeners=npc.map((_,i)=>{
+    const k=sessions.findIndex(s=>s&&s.chat===i&&clock()-s.seen<1500)
+    return state.players[k]
+   })
+   npc=world.advance(dt,listeners)
   }
  }
  function trade(p,cmd,s,now){
@@ -96,6 +101,24 @@ function createRoom(old,clock=Date.now,random=Math.random){
    }
    return fail('Đến cạnh giường để ngủ')
   }
+  if(cmd.op==='chat'||cmd.op==='gift'){
+   const i=cmd.npc
+   if(!Number.isInteger(i)||!npc[i]||!near(npc[i],3))return fail('Hãy tới gần người muốn gặp')
+   const b=p.bonds[i],day=Math.floor(state.minutes/1440)
+   const name=['Mai','An','Lan'][i]
+   if(cmd.op==='chat'){
+    s.chat=i
+    if(b.chat===day)return {ok:true,msg:'Trò chuyện với '+name}
+    b.chat=day;b.points=Math.min(5,b.points+1)
+    return done('Chào '+name+' · '+b.points+'/5 ♥')
+   }
+   if(s.chat!==i)return fail('Hãy trò chuyện trước khi tặng')
+   if(b.gift===day||b.points>=5)return fail('Không cần tặng thêm')
+   const item=['apples','fish','logs'][i]
+   if(p[item]<1)return fail('Túi chưa có món quà này')
+   p[item]--;b.gift=day;b.points=Math.min(5,b.points+2)
+   return done('Tặng quà cho '+name+' · '+b.points+'/5 ♥')
+  }
   if(cmd.op==='takeJob'){
    if(p.job||!Number.isInteger(cmd.job)||!jobs[cmd.job])return fail('Không thể nhận ca này')
    p.job={id:cmd.job,count:0}
@@ -110,8 +133,9 @@ function createRoom(old,clock=Date.now,random=Math.random){
     return done('Đã bỏ ca')
    }
    if(count<job.target)return fail('Chưa hoàn thành ca')
-   p.coins+=job.pay;p.completed[id]++;p.job=null
-   return done(job.name+' · Nhận '+job.pay+' xu')
+   const pay=job.pay+Number(id===0&&p.bonds[2].points>=3)
+   p.coins+=pay;p.completed[id]++;p.job=null
+   return done(job.name+' · Nhận '+pay+' xu')
   }
   const bank=Math.abs(p.z-2)>2.1&&((p.x>=9.6&&p.x<=11.8)||(p.x>=17.2&&p.x<=19.4))
   if(cmd.op==='cast'){
@@ -137,6 +161,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
    }
    if(cmd.op==='deliver'&&p.contract===1&&p.logs>=2){
     p.logs-=2;p.coins+=6;p.contract=2
+    p.bonds[0].points=Math.min(5,p.bonds[0].points+1)
     return done('Giao 2 gỗ cho Mai · +6 xu')
    }
    return fail('Kiểm tra nhiệm vụ và số gỗ')
@@ -181,9 +206,9 @@ function createRoom(old,clock=Date.now,random=Math.random){
     return done('Gặt bó '+state.stage+'/3',-4)
    }
    if(i===3){
-    for(const person of state.players)person.coins+=3
+    for(const person of state.players)person.coins+=person.bonds[1].points>=3?4:3
     state.food=1;state.stage=4
-    return done('Bán lúa · mỗi người +3 xu')
+    return done('Bán lúa · 3 xu mỗi người, bạn của An thêm 1 xu')
    }
    const [cost,relief]=world.meal(p.coins,p.hunger,state.food)
    if(!state.food||p.coins<cost)return fail('Hết cơm hoặc thiếu xu')
@@ -203,7 +228,8 @@ function createRoom(old,clock=Date.now,random=Math.random){
   }
   if(!near([3.6,9.6],2.5))return fail('Hãy tới sạp xanh')
   if(cmd.op==='sell'&&p.logs){p.coins+=2*p.logs;p.logs=0;return done('Bán gỗ')}
-  if(cmd.op==='buy'&&p.coins>=2){p.coins-=2;p.apples++;return done('Mua táo')}
+  const price=p.bonds[0].points>=3?1:2
+  if(cmd.op==='buy'&&p.coins>=price){p.coins-=price;p.apples++;return done('Mua táo · −'+price+' xu')}
   return fail('Kiểm tra lại túi đồ')
  }
  function request(body){
@@ -237,6 +263,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
    }else correct=true
   }
   if(s.cast&&(body.reset||Math.hypot(p.x-s.cast.x,p.z-s.cast.z)>.45||now>s.cast.bite+2000))s.cast=null
+  if(body.join||s.room||s.chat!==body.chat||!npc[s.chat]||Math.hypot(p.x-npc[s.chat][0],p.z-npc[s.chat][1])>3)s.chat=null
   s.seen=now
   if(!body.join&&!correct&&body.cmd&&Number.isSafeInteger(body.cmd.seq)&&body.cmd.seq===s.seq+1){
    s.seq++;s.result=trade(p,body.cmd,s,now)

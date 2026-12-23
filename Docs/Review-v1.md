@@ -33,3 +33,7 @@ Nhà và kho chung. Chạy node Tests/lan-client.cjs để thử phím trong c�
 ## RC6
 
 Đạt test.ps1, Tests/lan-client.cjs, Tests/village3d.cjs và Tests/lan.cjs --network trên một máy. Đã thử nhận ca, hủy, tính công riêng cho ba nghề, gửi lại lệnh lĩnh lương và đọc ca từ dữ liệu lưu. Còn thử hai thiết bị thật.
+
+## RC7
+
+Đạt test.ps1, Tests/lan-client.cjs, Tests/village3d.cjs và Tests/lan.cjs --network trên một máy. Kiểm tra sổ quan hệ, hội thoại, quà theo ngày, ưu đãi riêng, tải lại và chuyển dữ liệu cũ. Còn thử trên hai thiết bị.
