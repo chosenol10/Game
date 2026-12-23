@@ -17,3 +17,4 @@ T15,QA,review,"LAN 1.0 RC1. Đạt hai phiên trên một máy, còn xác minh h
 T16,QA,review,"LAN RC2. Câu cá và giao gỗ cho Mai đã qua kiểm thử máy chủ. Chờ thử hai thiết bị."
 T17,Developer,review,"RC3 nhà và kho chung. Tests/lan-client.cjs và Tests/lan.cjs. Chờ thử hai máy."
 T18,Developer,review,"RC4 nội thất LAN và ngủ chung. Xem Docs/Review-v1.md. Chờ thử trên hai thiết bị."
+T19,Developer,review,"RC5 nấu cá chung và hiển thị phiên bản. Kiểm thử bàn ăn trong Tests/lan-client.cjs và Tests/lan.cjs."

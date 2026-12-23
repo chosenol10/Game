@@ -13,6 +13,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
  state.style??=0
  state.layout??=0
  state.nights??=0
+ state.servings??=0
  world.arrange(state.layout)
  state.stored??=0
  if(state.home)world.setHome(state.home)
@@ -42,6 +43,20 @@ function createRoom(old,clock=Date.now,random=Math.random){
     return {ok:true,msg:'Ra sân'}
    }
    if(cmd.rev!==state.rev)return fail('Phòng vừa thay đổi. Thử lại nhé.')
+   if(cmd.op==='cook'||cmd.op==='dine'){
+    if(!world.nearTable(s.room.x,s.room.z))return fail('Đến gần bàn có đèn')
+    if(cmd.op==='cook'){
+     if(state.servings)return fail('Ăn hết phần trên bàn trước nhé')
+     if(p.fish<1||p.logs<1)return fail('Cần 1 cá và 1 gỗ trong túi')
+     p.fish--;p.logs--;state.servings=2
+     return done('Nấu xong 2 phần cá')
+    }
+    if(!state.servings)return fail('Bàn chưa có món ăn')
+    if(!p.hunger)return fail('Bạn đã no')
+    state.servings--
+    p.hunger=Math.max(0,p.hunger-30)
+    return done('Ăn cá · còn '+state.servings+' phần',20)
+   }
    if(cmd.op==='color'){
     state.style=(state.style+1)%world.themes.length
     return done('Đổi màu phòng')

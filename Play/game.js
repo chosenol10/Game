@@ -635,7 +635,7 @@ box(desk,wood,0,1,0,2.18,.15,1.2)
 for(const x of [-.9,.9])for(const z of [-.45,.45])box(desk,wood,x,.51,z,.13,1,.13)
 mesh(desk,cylinder,0x54362b,.6,1.38,0,.08,.66,.08)
 mesh(desk,cone,0xffbc54,.6,1.78,0,.47,.58,.47)
-for(let i=0;i<3;i++)box(desk,[0xa84832,0x46747c,0xffce78][i],-.5,1.125+i*.11,0,.56,.105,.73).rotation.y=i*.16
+if(typeof connectVillage!=='function')for(let i=0;i<3;i++)box(desk,[0xa84832,0x46747c,0xffce78][i],-.5,1.125+i*.11,0,.56,.105,.73).rotation.y=i*.16
 const rug=box(room,0x337d86,0,.068,.45,4.15,.036,3.42)
 for(const x of [-1.82,1.82])box(room,cream,x,.092,.45,.085,.02,3.4)
 for(const z of [-.99,1.89])box(room,cream,0,.092,z,3.67,.02,.085)
@@ -660,6 +660,7 @@ function freeRoom(x,z){
  return !(Math.abs(x-desk.position.x)<1.45&&Math.abs(z+2.3)<1)
 }
 const besideBed=()=>Math.hypot(rp.x-bed.position.x,rp.z+.45)<2.1
+const nearTable=(x,z)=>Math.hypot(x-desk.position.x,z-desk.position.z)<2.1
 function spend(amount){energy=Math.max(0,energy-amount)}
 function startRoom(){
  keys.clear();inside=true;opened=false;guide=false;drag=false

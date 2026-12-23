@@ -25,3 +25,7 @@ Nhà và kho chung. Chạy node Tests/lan-client.cjs để thử phím trong c�
 ## RC4
 
 Đạt test.ps1, node Tests/lan.cjs --network, node Tests/lan-client.cjs và node Tests/village3d.cjs. Kiểm thử hai phiên trên một máy, gồm chờ ngủ, hủy, khách offline, lưu bố trí và giờ. Đã giảm cập nhật giao diện lặp và giới hạn vẽ ở chế độ nhẹ trên màn hình tần số cao. Chưa đo FPS trên GPU hoặc thử hai máy riêng.
+
+## RC5
+
+Đã thử bằng Tests/lan.cjs và Tests/lan-client.cjs với hai người chia bữa, tranh phần cuối, tải lại phần còn dư và đổi bố trí. Còn thử hai thiết bị. Bản đơn giữ bàn sách.

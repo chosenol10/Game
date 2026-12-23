@@ -1,4 +1,4 @@
-# Làng nhỏ 1.0 RC4 · Hai người cùng làng
+# Làng nhỏ 1.0 RC5 · Hai người cùng làng
 
 ## Mở phòng
 
@@ -24,6 +24,10 @@ Sau khi xây, cả hai bấm H để về cửa nhà. Z cất 1 gỗ vào kho ch
 Bấm H tới cửa rồi E vào nhà. WASD di chuyển, M đổi màu, L đổi chỗ bàn và giường, Esc ra sân. Cả hai cùng thấy thay đổi. Máy chủ lưu màu, bố trí và giờ. Khi vào lại phiên, bạn đứng ngoài nhà.
 
 Đến cạnh giường và bấm E. Nếu có hai người online, cả hai cần đồng ý. Bấm E lần nữa hoặc rời giường để hủy chờ. Đổi bố trí cũng hủy chờ. Nếu người kia thoát, chờ 6 giây rồi hủy và bấm lại. Khi ngủ xong, đồng hồ chuyển sang 07:00 hôm sau, năng lượng đầy và độ đói tăng 12 điểm.
+
+## Bữa cá chung · RC5
+
+Kiểm tra chữ RC5 trên màn hình vào làng. Mỗi người có thể nấu tại bàn có đèn trong nhà. Bấm H rồi E để vào nhà đã xây. Đi sát bàn, bấm K để dùng 1 cá và 1 gỗ trong túi nấu 2 phần. Bấm J để ăn 1 phần, giảm 30 điểm đói và hồi 20 năng lượng. Cả hai dùng chung đĩa trên bàn. Ăn hết mới nấu tiếp. Phần còn lại được lưu khi đóng phòng.
 
 ## Việc riêng của mỗi người
 

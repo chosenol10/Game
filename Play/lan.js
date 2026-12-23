@@ -1,5 +1,18 @@
 'use strict'
 function connectVillage(){
+ const version='RC5'
+ document.title='Làng nhỏ · '+version+' · LAN'
+ let servings=0
+ const plates=[-.73,-.09].map(x=>{
+  const plate=group(desk,x,1.12,.08)
+  mesh(plate,cylinder,0xcee8e5,0,0,0,.30,.065,.29)
+  ball(plate,0xd97836,0,.085,0,.20,.075,.12)
+  ball(plate,0x639e45,.09,.10,.13,.09,.05,.055)
+  ball(plate,0xffc642,-.13,.1,-.12,.07,.055,.06)
+  batchMeshes(plate,()=>true)
+  plate.visible=false
+  return plate
+ })
  const ticket=location.hash.slice(1)
  const slot='village-room-'+ticket
  const peer=character(0,9.6,0xa63d48,0xe59342)
@@ -14,6 +27,7 @@ function connectVillage(){
  const panel=document.createElement('form')
  panel.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#102f2cb8;z-index:8'
  panel.innerHTML='<div style="background:#163c32;padding:28px;border-radius:22px;width:min(88vw,390px)"><small>LÀNG NHỎ / LAN · 2 NGƯỜI</small><h2>Chung một vụ mùa</h2><p>Gặt 3 bó lúa cùng nhau. Bán tại cối xay, mỗi người nhận 3 xu. Quán chỉ có một phần cơm mỗi vụ.</p><input aria-label="Tên" maxlength="18" placeholder="Tên người chơi" style="width:100%;padding:12px;border-radius:8px;border:none"><button style="margin-top:12px;padding:12px;width:100%;background:#ffdb7e;color:#173730;border:none;border-radius:10px;font-weight:bold;cursor:pointer">Vào làng</button><p role="alert"></p></div>'
+ panel.querySelector('small').textContent='LÀNG NHỎ / '+version+' · LAN 2 NGƯỜI'
  document.body.append(panel)
  const input=panel.querySelector('input'),error=panel.querySelector('p[role]')
  const button=panel.querySelector('button')
@@ -45,6 +59,8 @@ function connectVillage(){
    if(style!==a.style||layout!==a.layout){style=a.style;layout=a.layout;decorate()}
    revision=a.rev
    stored=a.stored
+   servings=a.servings
+   plates.forEach((plate,i)=>plate.visible=i<servings)
    if(a.home&&!home){plan=null;setHome(a.home);keys.clear()}
    stage=a.stage;round=a.round;food=a.food;count=Math.min(stage,3)
    crops.forEach((c,i)=>c.scale.y=i<stage?.17:1)
@@ -57,7 +73,7 @@ function connectVillage(){
   other=d.online[1-d.i]?a.players[1-d.i]:null
   if(!inside&&other&&(!peer.hero.visible||peer.hero.position.distanceTo(other)>4))peer.hero.position.set(other.x,other.y,other.z)
   nowName=other?other.name:'Chờ bạn vào'
-  const status='LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+(!inside&&partner?.ready?'Đang chờ ngủ · H về nhà':a.event)
+  const status=version+' · LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+(!inside&&partner?.ready?'Đang chờ ngủ · H về nhà':a.event)
   if(badge.textContent!==status)badge.textContent=status
   if(cmd&&d.seq>=cmd.seq){
    const result=d.result||{ok:false,msg:'Không thể đồng bộ'}
@@ -104,7 +120,7 @@ function connectVillage(){
  function key(e){
   if(!ready||!connected||!live)return true
   if(inside){
-   const op={Escape:'exit',KeyH:'exit',KeyM:'color',KeyL:'layout',KeyE:'sleep'}[e.code]
+   const op={Escape:'exit',KeyH:'exit',KeyM:'color',KeyL:'layout',KeyE:'sleep',KeyK:'cook',KeyJ:'dine'}[e.code]
    if(op&&!e.repeat)send(op)
    return !['KeyW','KeyA','KeyS','KeyD','KeyG'].includes(e.code)
   }
@@ -165,7 +181,10 @@ function connectVillage(){
    h.position.y=.1;h.rotation.y=partner.angle
    h.userData.shade.position.set(h.position.x,.13,h.position.z)
   }
-  return waiting?'Đang chờ bạn ngủ · E hủy':partner?.ready?'Bạn đang chờ · E cạnh giường để ngủ':''
+  if(nearTable(rp.x,rp.z))return servings?'J  Ăn cá · Còn '+servings+' phần':'K  Nấu 2 phần · Cần 1 cá + 1 gỗ · Túi '+fish+' cá, '+logs+' gỗ'
+  if(waiting)return 'Đang chờ bạn ngủ · E hủy'
+  if(partner?.ready)return 'Bạn đang chờ · E cạnh giường để ngủ'
+  return besideBed()?'E  Ngủ tới 07:00 ngày mai':'WASD · Giường '+(layout?'phải':'trái')+' · Bàn '+(layout?'trái':'phải')+(servings?' còn '+servings+' phần':' để nấu cá')
  }
  function draw(dt,set){
   const active=connected&&performance.now()-latest<3000

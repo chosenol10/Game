@@ -136,6 +136,21 @@ function testIndoor(){
  }
  assert.ok(!a('sleep').result.ok)
  assert.ok(!a('deposit').result.ok)
+ assert.equal(r.state.servings,0)
+ assert.ok(!a('cook',3,-.8).result.ok)
+ ps[0].fish=1;ps[0].logs=1
+ assert.ok(!a('cook').result.ok)
+ assert.ok(a('cook',3,-.8).result.ok)
+ assert.deepEqual([ps[0].fish,ps[0].logs,r.state.servings],[0,0,2])
+ assert.ok(!b('dine').result.ok)
+ assert.ok(b('dine',3,-.8).result.ok)
+ assert.equal(createRoom(structuredClone(r.state)).state.servings,1)
+ const lastPlate=r.state.rev
+ assert.ok(a('dine',3,-.8,lastPlate).result.ok)
+ assert.ok(!b('dine',3,-.8,lastPlate).result.ok)
+ assert.ok(!b('dine',3,-.8).result.ok)
+ assert.deepEqual(ps.map(p=>p.hunger),[25,25])
+ console.log('PASS shared cooking, distance, last serving and reload')
  assert.ok(a('color').result.ok)
  assert.ok(b('layout').result.ok)
  assert.ok(a('sleep',3,1).rooms[0].ready)
@@ -145,7 +160,7 @@ function testIndoor(){
  const rev=r.state.rev
  assert.ok(b('sleep',3,1).result.ok)
  assert.equal(r.state.minutes,1860)
- assert.deepEqual(ps.map(p=>p.hunger),[67,67])
+ assert.deepEqual(ps.map(p=>p.hunger),[37,37])
  assert.ok(!a('sleep',3,1,rev).result.ok)
  assert.equal(r.state.nights,1)
  assert.ok(!b('exit').rooms[1])

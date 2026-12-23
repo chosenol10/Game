@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm')
 const room=require('../Play/room.cjs').createRoom()
 room.state.players[0].logs=7
+room.state.players[0].fish=1
 const THREE={...require('../Play/vendor/three.min.js')}
 THREE.WebGLRenderer=class{
  shadowMap={};domElement={}
@@ -38,6 +39,14 @@ async function test(){
  assert.ok(run('inside'))
  await press('KeyM');await press('KeyL')
  assert.ok(run('layout===1&&style===1'))
+ assert.match(nodes.small.textContent,/RC5/)
+ run('rp.set(-3,.1,-.8);energy=30')
+ await press('KeyK')
+ assert.match(nodes.indoor.textContent,/Còn 2 phần/)
+ assert.ok(run('fish===0&&logs===0&&desk.children.filter(c=>c.isGroup&&c.visible).length===2'))
+ await press('KeyJ')
+ assert.ok(run('energy===50&&hunger===25&&desk.children.filter(c=>c.isGroup&&c.visible).length===1'))
+ console.log('PASS RC5 cooking, plates and dining after moving the table')
  run('rp.set(2.6,.1,1);energy=30')
  await press('KeyE')
  assert.ok(run('minutes>=1860&&energy===100'))
