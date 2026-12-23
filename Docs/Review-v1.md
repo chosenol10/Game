@@ -37,3 +37,7 @@ Nhà và kho chung. Chạy node Tests/lan-client.cjs để thử phím trong c�
 ## RC7
 
 Đạt test.ps1, Tests/lan-client.cjs, Tests/village3d.cjs và Tests/lan.cjs --network trên một máy. Kiểm tra sổ quan hệ, hội thoại, quà theo ngày, ưu đãi riêng, tải lại và chuyển dữ liệu cũ. Còn thử trên hai thiết bị.
+
+## RC8
+
+Đạt test.ps1, Tests/village3d.cjs, Tests/lan-client.cjs và Tests/lan.cjs --network. Với góc nhìn thử cố định, 120 truy vấn lặp tránh được 5280 lần kiểm tra va chạm. Trình duyệt hiển thị 56–60 FPS trong lần thử nhanh phím I ngoài làng và trong nhà, Nhẹ 100%, một người. Chưa đo đối chứng RC7 hoặc thử hai thiết bị.

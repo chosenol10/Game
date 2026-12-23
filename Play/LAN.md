@@ -1,4 +1,8 @@
-# Làng nhỏ 1.0 RC7 · Hai người cùng làng
+# Làng nhỏ 1.0 RC8 · Hai người cùng làng
+
+## Hướng dẫn và đồ họa
+
+Bấm I khi rảnh để xem phím trong nhà hoặc ngoài làng. Bấm I hoặc Esc để đóng. Phòng vẫn chạy. G chuyển giữa Đẹp và Nhẹ. Nhẹ tự giảm độ phân giải 3D từng 10 điểm phần trăm sau 3 giây dưới 38 FPS, thấp nhất 70%. Sau 8 giây từ 55 FPS, game tăng lại một mức, tối đa 100%. Chữ trên giao diện giữ nguyên kích thước.
 
 ## Mở phòng
 

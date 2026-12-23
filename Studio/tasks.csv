@@ -20,3 +20,4 @@ T18,Developer,review,"RC4 nội thất LAN và ngủ chung. Xem Docs/Review-v1.m
 T19,Developer,review,"RC5 nấu cá chung và hiển thị phiên bản. Kiểm thử bàn ăn trong Tests/lan-client.cjs và Tests/lan.cjs."
 T20,Developer,review,"RC6 bảng việc làm LAN. Tests/lan-client.cjs và Tests/lan.cjs. Chờ thử trên hai thiết bị."
 T21,Developer,review,"RC7 quan hệ với Mai, An, Lan. Tests/lan-client.cjs và Tests/lan.cjs. Chờ thử hai thiết bị."
+T22,Developer,review,"RC8 độ phân giải tự động, camera và hướng dẫn I. Đã thử WebGL. Chờ kiểm tra hai thiết bị."

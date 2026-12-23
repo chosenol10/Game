@@ -1,6 +1,6 @@
 'use strict'
 function connectVillage(){
- const version='RC7'
+ const version='RC8'
  document.title='Làng nhỏ · '+version+' · LAN'
  let servings=0
  const plates=[-.73,-.09].map(x=>{
@@ -32,6 +32,14 @@ function connectVillage(){
  document.body.append(board)
  let jobs=[],job=null,completed=[]
  let bonds=[],socialOpen=false,first=false,lastMap=0
+ let helpOpen=false
+ function help(){
+  keys.clear();drag=false;socialOpen=false;helpOpen=true
+  const outside='<b>Đi lại</b>　WASD đi · Shift chạy · Space nhảy · R về làng · Kéo chuột xoay · Cuộn để thu phóng<br><br><b>Kiếm xu</b>　V nhận ca và lĩnh lương · E gặt, bán lúa hoặc ăn · F chặt cây · C thả và kéo câu<br><br><b>Sạp xanh</b>　B xem túi · 1 bán gỗ · 2 mua táo · 3 ăn táo · 4 bán cá<br><br><b>Dân làng</b>　N xem quan hệ · T trò chuyện · P tặng quà · Y nhận việc hoặc giao gỗ cho Mai<br><br><b>Nhà chung</b>　H xây với 6 gỗ hoặc về nhà · Z cất và X lấy gỗ tại cửa · E vào nhà'
+  const indoors='<b>Trang trí</b>　M đổi màu · L đổi vị trí bàn và giường<br><br><b>Bàn có đèn</b>　K nấu 2 phần với 1 cá và 1 gỗ · J ăn một phần<br><br><b>Giường</b>　E đồng ý ngủ hoặc hủy chờ. Mọi người đang online cần đồng ý.<br><br>Esc ra sân sau khi đóng hướng dẫn.'
+  board.innerHTML='<small>LÀNG NHỎ　/　'+version+'</small><h2>'+(inside?'Trong nhà':'Ngoài làng')+'</h2><p>'+(inside?indoors:outside)+'</p><p>G đổi đồ họa. Chế độ Nhẹ tự điều chỉnh độ phân giải theo FPS.</p><small>Phòng LAN vẫn chạy khi đọc.</small><button data-code="Escape">I / Esc　Đóng hướng dẫn</button>'
+  board.hidden=false
+ }
  const gifts=['táo','cá','gỗ']
  const perks=['Táo giá 1 xu','Bán lúa thêm 1 xu','Ca nông dân thêm 1 xu']
  const hearts=i=>'♥'.repeat(bonds[i].points)+'♡'.repeat(5-bonds[i].points)
@@ -78,7 +86,7 @@ function connectVillage(){
  document.body.append(panel)
  const input=panel.querySelector('input'),error=panel.querySelector('p[role]')
  const button=panel.querySelector('button')
- document.querySelector('footer').textContent='LAN · WASD Đi   Shift Chạy   E Gặt / bán / ăn   F Chặt   B Túi   C Câu   4 Bán cá   T Nói   Y Nhận / giao   H Nhà chung   R Về làng'
+ document.querySelector('footer').textContent='I  Hướng dẫn　 WASD Đi　 E Tương tác　 V Việc làm　 N Quan hệ　 H Nhà　 G Đồ họa'
  const sessionKey=()=>{try{return sessionStorage.getItem(slot)}catch{return null}}
  let session=sessionKey(),live=false,cmd=null,seq=0,revision=-1,resetting=false,ready=false
  let other=null,extras=[],connected=false,latest=0,nowName=''
@@ -102,7 +110,7 @@ function connectVillage(){
   if(me&&(entering||d.correct||layout!==a.layout))rp.set(me.x,.1,me.z)
   if(nights!==null&&a.nights!==nights&&inside)energy=100
   nights=a.nights
-  if(joining){jobs=d.jobs;board.hidden=true;talking=null}
+  if(joining){jobs=d.jobs;board.hidden=true;helpOpen=false;talking=null}
   if(revision!==a.rev||joining){
    job=p.job;completed=p.completed
    bonds=p.bonds
@@ -173,6 +181,14 @@ function connectVillage(){
  }
  function key(e){
   if(!ready||!connected||!live)return true
+  if(helpOpen){
+   if(!e.repeat&&['KeyI','Escape'].includes(e.code)){helpOpen=false;board.hidden=true}
+   return true
+  }
+  if(e.code==='KeyI'&&board.hidden&&!talking&&!plan&&!cast&&!cutting){
+   if(!e.repeat&&!cmd)help()
+   return true
+  }
   if(!board.hidden){
    if(e.repeat||cmd)return true
    if(socialOpen){
@@ -310,17 +326,7 @@ function connectVillage(){
    }
    if(!v)lastFriend=null
   }
-  if(market()&&bonds[0]?.points>=3)set('prompt','1　Bán gỗ · 2　Mua táo giá bạn bè 1 xu')
   if(!$('porch').hidden)set('porch','NHÀ CHUNG · Kho '+stored+' gỗ · Túi '+logs+' gỗ\nE  Vào nhà　 Z  Cất 1 gỗ　　 X  Lấy 1 gỗ')
-  if(stage>=3){
-   const action=stage===3?'Bán lúa · bạn +'+(bonds[1]?.points>=3?4:3)+' xu':'Mua phần cuối · 3 xu'
-   set('spot',action+' · '+Math.ceil(distance())+' m')
-   if(distance()<=1.8)set('prompt','E　'+action)
-  }
-  if(!guide&&!bankSide()&&!cast&&!cutting&&distance()>1.8&&!market()){
-   $('prompt').hidden=!nearby()
-   if(nearby())set('prompt','F　Chặt cây · +2 gỗ')
-  }
   if($('pack').hidden===false)set('pack',logs+' gỗ · '+apples+' táo · '+fish+' cá · Lúa chung '+count+'/3\n1 Bán gỗ · 2 Mua táo · 3 Ăn táo\n4 Bán cá · 4 xu/con')
  }
  let lastFriend=null
@@ -334,5 +340,9 @@ function connectVillage(){
    arm.rotation.x=-leg.rotation.x
   }
  }
- return {indoor,key,draw,resident,send}
+ function action(){
+  return stage<3?'Gặt lúa':stage===3?'Bán lúa · bạn +'+(bonds[1]?.points>=3?4:3)+' xu':'Mua phần cuối · 3 xu'
+ }
+ const marketHint=()=>bonds[0]?.points>=3?'1　Bán gỗ · 2　Mua táo giá bạn bè 1 xu':'1　Bán gỗ　·　2　Mua táo'
+ return {indoor,key,draw,resident,send,action,marketHint}
 }

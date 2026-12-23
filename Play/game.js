@@ -5,6 +5,16 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(53,1,.08,150)
 const renderer=new T.WebGLRenderer({antialias:false})
 document.body.append(renderer.domElement)
 let lite=true
+let renderPercent=100,slowSeconds=0,fastSeconds=0
+function tuneQuality(fps){
+ if(!lite||document.hidden){slowSeconds=fastSeconds=0;return}
+ slowSeconds=fps<38?slowSeconds+1:0
+ fastSeconds=fps>=55?fastSeconds+1:0
+ const next=slowSeconds>=3?Math.max(70,renderPercent-10):fastSeconds>=8?Math.min(100,renderPercent+10):renderPercent
+ if(next!==renderPercent){
+  renderPercent=next;slowSeconds=fastSeconds=0;resize()
+ }
+}
 try{lite=localStorage.getItem('village-lite')!=='off'}catch{}
 renderer.shadowMap.type=T.PCFShadowMap
 scene.background=new T.Color(0x9fdfff)
@@ -12,8 +22,8 @@ scene.fog=new T.FogExp2(0xb9e7ed,.016)
 function resize(){
  renderer.shadowMap.enabled=!lite
  const scale=Math.sqrt((lite?950000:2100000)/Math.max(1,innerWidth*innerHeight))
- renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1:1.4,scale))
- $('quality').textContent=lite?'G · Nhẹ':'G · Đẹp'
+ renderer.setPixelRatio(Math.min(devicePixelRatio,lite?1:1.4,scale)*(lite?renderPercent/100:1))
+ $('quality').textContent=lite?'G · Nhẹ '+renderPercent+'%':'G · Đẹp'
  renderer.setSize(innerWidth,innerHeight)
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
@@ -40,6 +50,7 @@ let seed=9876
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 const wood=0x814c32,cream=0xffe6ad,dark=0x354543,green=0x88ba56
 const walls=[]
+let wallVersion=0
 function block(x,z,w,d,height){walls.push({x,z,w:w/2,d:d/2,height})}
 function tile(c,x,z,w,d,y=0){const b=box(scene,c,x,y-.05,z,w,.1,d);b.castShadow=false;return b}
 tile(green,0,0,150,150,-.1)
@@ -243,8 +254,9 @@ function interact(){
 let logs=0,apples=0,opened=false,lastSave='',saveTime=0
 const storeKey='lang-nho-harvest-05'
 const market=()=>Math.hypot(pos.x-3.6,pos.z-9.6)<2.45
-const nearby=()=>forest.find(t=>!t.cut&&Math.hypot(pos.x-t.x,pos.z-t.z)<2.1)
+const nearby=()=>forest.find(t=>!t.cut&&(pos.x-t.x)**2+(pos.z-t.z)**2<2.1**2)
 function fell(t,cut){
+ wallVersion++
  t.cut=cut;t.wall.height=cut?.32:3.8*t.g.scale.x
  t.g.children.forEach((m,i)=>{if(i)m.visible=!cut})
  const trunk=t.g.children[0]
@@ -488,8 +500,9 @@ function villageFrame(dt){
  const who=nearestPerson()
  $('dialog').hidden=!talking
  $('social').hidden=!!talking||(!who&&contract!==1)
- $('social').textContent=(who?'T  Nói chuyện với '+who.name+'   ':'')+
+ const social=(who?'T  Nói chuyện với '+who.name+'   ':'')+
    (contract===1?'Gỗ cho Mai '+Math.min(2,logs)+'/2 · '+Math.ceil(pos.distanceTo(villagers[0].hero.position))+' m':'')
+ if($('social').textContent!==social)$('social').textContent=social
  if(talking){$('pack').hidden=true;$('prompt').hidden=true}
 }
 function remember(){
@@ -543,6 +556,7 @@ function displayCabin(choice){
  })
 }
 function setHome(choice){
+ wallVersion++
  home=choice
  displayCabin(choice)
  const lot=lots[choice.lot]
@@ -718,7 +732,7 @@ function roomFrame(dt){
  }
  const hint=lan&&lan.indoor(dt)
  const text=hint||(besideBed()?'E　Ngủ tới 07:00 ngày mai':'WASD　Đi tới giường bên '+(layout?'phải':'trái'))
- const info=text+'　·　Đói '+hunger+'%\nM　Đổi màu · '+themes[style][0]+'　　 L　Đổi bố trí　　 Esc　Ra ngoài'
+ const info=text+'　·　Đói '+hunger+'%\nM　Đổi màu · '+themes[style][0]+'　　 L　Đổi bố trí　　 Esc　Ra ngoài'+(lan?'　 I　Hướng dẫn':'')
  if($('indoor').textContent!==info)$('indoor').textContent=info
  if(time>notice&&$('toast').textContent)$('toast').textContent=''
  if(time>saveTime){save();saveTime=time+3}
@@ -767,7 +781,7 @@ onkeydown=e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(lan&&lan.key(e))return
  if(e.code==='KeyG'&&!e.repeat){
-  lite=!lite;resize()
+  lite=!lite;slowSeconds=fastSeconds=0;resize()
   try{localStorage.setItem('village-lite',lite?'on':'off')}catch{}
   return
  }
@@ -826,6 +840,19 @@ function walk(x,z){
 }
 const actors=[hero,...villagers.map(v=>v.hero)]
 const vector=new T.Vector3(),aim=new T.Vector3(),offset=new T.Vector3()
+const cameraCache={version:-1,aim:new T.Vector3(),offset:new T.Vector3()}
+function cameraDistance(){
+ const c=cameraCache
+ if(c.version===wallVersion&&c.zoom===zoom&&c.aim.equals(aim)&&c.offset.equals(offset))return c.length
+ c.version=wallVersion;c.zoom=zoom;c.aim.copy(aim);c.offset.copy(offset)
+ c.length=zoom
+ for(let d=.35;d<zoom;d+=.16){
+  if(!clear(aim.x+offset.x*d,aim.z+offset.z*d,.2,aim.y+offset.y*d)){
+   c.length=Math.max(.32,d-.18);break
+  }
+ }
+ return c.length
+}
 function frame(dt){
  time+=dt;sails.rotation.z=time*.5
  clockFrame(dt)
@@ -855,12 +882,7 @@ function frame(dt){
  toolsFrame()
  aim.copy(pos);aim.y+=1.08
  offset.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
- let length=zoom
- for(let d=.35;d<zoom;d+=.16){
-  if(!clear(aim.x+offset.x*d,aim.z+offset.z*d,.2,aim.y+offset.y*d)){
-   length=Math.max(.32,d-.18);break
-  }
- }
+ const length=cameraDistance()
  hero.visible=length>1.15
  cam.position.copy(aim).addScaledVector(offset,length);cam.lookAt(aim);cam.updateMatrixWorld()
  const [x,z]=target(),meters=Math.ceil(distance())
@@ -876,12 +898,16 @@ function frame(dt){
  set('hint','Vụ '+(round+1)+'　·　'+(near?'Đã đến nơi':arrow+'  '+meters+' m'))
  $('spot').hidden=near||!visible
  $('spot').style.left=(50+vector.x*50)+'%';$('spot').style.top=(50-vector.y*50)+'%'
- set('spot',label()+'　'+meters+' m')
- $('prompt').hidden=!near;set('prompt','E　'+label())
- const t=nearby()
+ const action=lan?lan.action():label()
+ set('spot',action+'　'+meters+' m')
+ $('prompt').hidden=!near
+ if(near)set('prompt','E　'+action)
+ const t=!near&&nearby()
  if(!near&&t){$('prompt').hidden=false;set('prompt','F　Chặt cây · +2 gỗ')}
- if(market()){$('prompt').hidden=false;set('prompt','1　Bán gỗ　·　2　Mua táo')}
- $('pack').hidden=!opened&&!market()
+ const atMarket=market()
+ if(atMarket){$('prompt').hidden=false;set('prompt',lan?lan.marketHint():'1　Bán gỗ　·　2　Mua táo')}
+ $('pack').hidden=!opened&&!atMarket
+ if(!lan&&!$('pack').hidden)
  set('pack',(market()?'SẠP ĐẦU LÀNG':'TÚI ĐỒ')+'\n'+logs+' gỗ　·　'+apples+' táo　·　'+count+' lúa　·　'+fish+' cá\n3　Ăn táo · giảm 20 đói\n'+(market()?'1　Bán hết gỗ · 2 xu/gỗ\n2　Mua táo · 2 xu\n4　Bán hết cá · 4 xu/con':'Sạp xanh bên phải điểm xuất phát'))
  villageFrame(dt)
  if(!talking){
@@ -919,7 +945,9 @@ function loop(now){
  frame(Math.min(.06,(now-last)/1000));last=now
  frames++
  if(now-since>=1000){
-  $('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'
+  const fps=Math.round(frames*1000/(now-since))
+  $('fps').textContent=fps+' FPS'
+  if(now-since<1500)tuneQuality(fps)
   since=now;frames=0
  }
  requestAnimationFrame(loop)
