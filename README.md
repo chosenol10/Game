@@ -1,4 +1,6 @@
-# Làng nhỏ · v1.1
+# Làng nhỏ · v1.2.1
+
+Sạp xanh dùng chung kho cho cả phòng. Bấm B xem túi và kho. Tại sạp, bấm 1 bán hết gỗ (2 xu mỗi khúc), 4 bán hết cá (4 xu mỗi con), 5 mua một gỗ (3 xu), 6 mua một cá (5 xu). Gỗ và cá chỉ có khi người chơi bán vào. Phím 2 mua một táo (2 xu, còn 1 xu khi có 3 tim với Mai). Lúc 7h mỗi ngày trong game, sạp bổ sung táo cho đủ 4 quả.
 
 ## AI Playtester trên nhánh main
 
@@ -12,7 +14,7 @@ Mở **Xem phiếu QA**, xem dòng trước và sau ở mục Developer. Nếu c
 
 Nhật ký kiểm thử lại nằm tại `.studio/<id phiếu Developer>/retest.json`. Lệnh `node Studio/playtester.cjs` chỉ chạy kiểm thử. Mở Studio để dùng hàng đợi sửa lỗi.
 
-Mở **Studio.cmd** trên Windows với Node.js 22+, chọn **Chạy 5 kịch bản** trong [Studio](http://127.0.0.1:4731/), rồi chọn **Xem phiếu QA** và **Xem lại đường đi**. Kéo thanh trượt để xem phím, tọa độ và ví ở từng bước. Phiếu có thể tải về dưới dạng JSON. Chạy lại sau khi sửa game để so sánh kết quả.
+Mở **Studio.cmd** trên Windows với Node.js 22+, chọn **Chạy 6 kịch bản** trong [Studio](http://127.0.0.1:4731/), rồi chọn **Xem phiếu QA** và **Xem lại đường đi**. Kéo thanh trượt để xem phím, tọa độ và ví ở từng bước. Phiếu có thể tải về dưới dạng JSON. Chạy lại sau khi sửa game để so sánh kết quả.
 
 Bot tìm đường theo chiều rộng trên lưới 0,4 m và dùng phím mô phỏng để chơi bốn tình huống định trước. Mỗi lượt dùng một phòng trong bộ nhớ, thời gian mô phỏng và đầu vào cố định. Bot kiểm tra logic game, không cần API, không đo FPS, chất lượng hình ảnh hoặc độ trễ mạng thực. Không dùng dữ liệu lưu của người chơi.
 
@@ -22,7 +24,7 @@ Trong phòng mới, đến sạp mua táo bằng phím 2 rồi đứng gần s�
 
 Mai, An và Lan tự chọn đi làm, ăn hoặc nghỉ theo lịch và nhu cầu. Hành vi chạy theo quy tắc trên máy chủ LAN. Bấm Q để xem Coach. [Hướng dẫn](Play/LAN.md)
 
-[Tải bản phát hành v1.1](https://github.com/chosenol10/Game/releases/tag/v1.1) · [Hướng dẫn bắt đầu](BAT-DAU.txt)
+[Tải bản phát hành v1.2.1](https://github.com/chosenol10/Game/releases/tag/v1.2.1) · [Hướng dẫn bắt đầu](BAT-DAU.txt)
 
 Bản WebGL cho một hoặc hai người trong phòng LAN. Chạy Choi-LAN.cmd để dùng đầy đủ nghề nghiệp, quan hệ và bếp chung kể cả khi chơi một mình. Đã thử hai phiên trên một máy. Chưa xác nhận hai thiết bị vật lý riêng biệt.
 

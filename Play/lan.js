@@ -1,6 +1,7 @@
 'use strict'
 function connectVillage(){
- const version='v1.1'
+ const version='v1.2.1'
+ let stock={apples:0,logs:0,fish:0}
  const coach=createPlayCoach()
  let coachOpen=false
  function showCoach(){
@@ -47,7 +48,7 @@ function connectVillage(){
  let helpOpen=false
  function help(){
   keys.clear();drag=false;socialOpen=false;helpOpen=true
-  const outside='<b>Đi lại</b>　WASD đi · Shift chạy · Space nhảy · R về làng · Kéo chuột xoay · Cuộn để thu phóng<br><br><b>Kiếm xu</b>　V nhận ca và lĩnh lương · E gặt, bán lúa hoặc ăn · F chặt cây · C thả và kéo câu<br><br><b>Sạp xanh</b>　B xem túi · 1 bán gỗ · 2 mua táo · 3 ăn táo · 4 bán cá<br><br><b>Dân làng</b>　N xem quan hệ · T trò chuyện · P tặng quà · Y nhận việc hoặc giao gỗ cho Mai<br><br><b>Nhà chung</b>　H xây với 6 gỗ hoặc về nhà · Z cất và X lấy gỗ tại cửa · E vào nhà'
+  const outside='<b>Đi lại</b>　WASD đi · Shift chạy · Space nhảy · R về làng · Kéo chuột xoay · Cuộn để thu phóng<br><br><b>Kiếm xu</b>　V nhận ca và lĩnh lương · E gặt, bán lúa hoặc ăn · F chặt cây · C thả và kéo câu<br><br><b>Sạp xanh</b>　B xem túi · 1 bán gỗ · 2 mua táo · 3 ăn táo · 4 bán cá · 5 mua gỗ · 6 mua cá · 7h nhập đủ 4 táo<br><br><b>Dân làng</b>　N xem quan hệ · T trò chuyện · P tặng quà · Y nhận việc hoặc giao gỗ cho Mai<br><br><b>Nhà chung</b>　H xây với 6 gỗ hoặc về nhà · Z cất và X lấy gỗ tại cửa · E vào nhà'
   const indoors='<b>Trang trí</b>　M đổi màu · L đổi vị trí bàn và giường<br><br><b>Bàn có đèn</b>　K nấu 2 phần với 1 cá và 1 gỗ · J ăn một phần<br><br><b>Giường</b>　E đồng ý ngủ hoặc hủy chờ. Mọi người đang online cần đồng ý.<br><br>Esc ra sân sau khi đóng hướng dẫn.'
   board.innerHTML='<small>LÀNG NHỎ　/　'+version+'</small><h2>'+(inside?'Trong nhà':'Ngoài làng')+'</h2><p>'+(inside?indoors:outside)+'</p><p>G đổi đồ họa. Chế độ Nhẹ tự điều chỉnh độ phân giải theo FPS.</p><small>Phòng LAN vẫn chạy khi đọc.</small><button data-code="Escape">I / Esc　Đóng hướng dẫn</button>'
   board.hidden=false
@@ -142,6 +143,7 @@ function connectVillage(){
    servings=a.servings
    plates.forEach((plate,i)=>plate.visible=i<servings)
    if(a.home&&!home){plan=null;setHome(a.home);keys.clear()}
+   stock=a.market
    stage=a.stage;round=a.round;food=a.food;count=Math.min(stage,3)
    crops.forEach((c,i)=>c.scale.y=i<stage?.17:1)
    for(const i of seen)if(!a.cut.includes(i)){fell(forest[i],false);seen.delete(i)}
@@ -320,7 +322,7 @@ function connectVillage(){
   }
   if(e.code==='KeyR'){if(!e.repeat)resetting=true;return true}
   if(e.code==='KeyE'){if(!e.repeat)send('use');return true}
-  const op={Digit1:'sell',Digit2:'buy',Digit3:'eat',Digit4:'sellFish'}[e.code]
+  const op={Digit1:'sell',Digit2:'buy',Digit3:'eat',Digit4:'sellFish',Digit5:'buyLog',Digit6:'buyFish'}[e.code]
   if(op){if(!e.repeat)send(op);return true}
   return false
  }
@@ -378,7 +380,7 @@ function connectVillage(){
    if(!v)lastFriend=null
   }
   if(!$('porch').hidden)set('porch','NHÀ CHUNG · Kho '+stored+' gỗ · Túi '+logs+' gỗ\nE  Vào nhà　 Z  Cất 1 gỗ　　 X  Lấy 1 gỗ')
-  if($('pack').hidden===false)set('pack',logs+' gỗ · '+apples+' táo · '+fish+' cá · Lúa chung '+count+'/3\n1 Bán gỗ · 2 Mua táo · 3 Ăn táo\n4 Bán cá · 4 xu/con')
+  if($('pack').hidden===false)set('pack','TÚI  '+logs+' gỗ · '+apples+' táo · '+fish+' cá · Lúa '+count+'/3\nSẠP  '+stock.logs+' gỗ · '+stock.apples+' táo · '+stock.fish+' cá\n1 Bán hết gỗ 2 xu/cây · 4 Bán hết cá 4 xu/con\n2 Mua táo '+(bonds[0]?.points>=3?1:2)+' xu · 3 Ăn táo\n5 Mua gỗ 3 xu · 6 Mua cá 5 xu')
  }
  let lastFriend=null
  function resident(v,i,dt){
@@ -394,6 +396,6 @@ function connectVillage(){
  function action(){
   return stage<3?'Gặt lúa':stage===3?'Bán lúa · bạn +'+(bonds[1]?.points>=3?4:3)+' xu':'Mua phần cuối · 3 xu'
  }
- const marketHint=()=>bonds[0]?.points>=3?'1　Bán gỗ · 2　Mua táo giá bạn bè 1 xu':'1　Bán gỗ　·　2　Mua táo'
+ const marketHint=()=>stock.apples?'Sạp xanh · 2 Táo　5 Gỗ　6 Cá':'Hết táo · Nhập lại lúc 7h'
  return {indoor,key,draw,resident,send,action,marketHint,missedFish}
 }

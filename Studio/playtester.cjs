@@ -162,6 +162,18 @@ const scenarios=[
   await step('KeyT')
   await step()
   check('Mai nhớ người giúp',read('$("dialog").textContent.includes("Cảm ơn quả táo")'),true)
+ }],
+ ['Sạp xanh · hết táo',async({go,step,read,state,p,check,goal})=>{
+  goal('Mua hết táo ở sạp')
+  await go([2,9.6],.45)
+  for(let i=0;i<4;i++)await step('Digit2')
+  await step()
+  check('Kho hết táo',state.market.apples,0)
+  check('Hiện kho trống',read('$("pack").textContent.includes("SẠP  0 gỗ · 0 táo")'),true)
+  goal('Thử mua khi hết hàng')
+  await step('Digit2')
+  check('Không nhận thêm',p.apples,4)
+  check('Không trừ thêm xu',p.coins,2)
  }]
 ]
 async function run(){

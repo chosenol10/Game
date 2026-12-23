@@ -89,9 +89,9 @@ try{
  await api(qa)
  const success=(await finish()).at(-1)
  assert.equal(success.status,'passed',success.error)
- assert.equal(success.steps.length,5)
+ assert.equal(success.steps.length,6)
  const trace=await (await fetch(origin+'/playtest/'+success.id)).json()
- assert.equal(trace.passed,5)
+ assert.equal(trace.passed,6)
  assert.ok(trace.cases.every(c=>c.trace.some(t=>/^Key[WASD]$/.test(t.key))))
  await api({action:'approve',id:success.id},400)
  const file=cwd+'/Play/room.cjs'

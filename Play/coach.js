@@ -4,7 +4,7 @@ function createPlayCoach(){
  const labels={
   use:'E · Gặt, bán, ăn',chop:'F · Chặt cây',reel:'C · Kéo cá',chat:'T · Trò chuyện',
   gift:'P · Tặng quà',accept:'Y · Nhận việc',deliver:'Y · Giao gỗ',build:'Enter · Xây nhà',
-  buy:'2 · Mua táo',sell:'1 · Bán gỗ',sellFish:'4 · Bán cá',eat:'3 · Ăn táo',
+  buy:'2 · Mua táo',sell:'1 · Bán gỗ',sellFish:'4 · Bán cá',buyLog:'5 · Mua gỗ',buyFish:'6 · Mua cá',eat:'3 · Ăn táo',
   cook:'K · Nấu cá',dine:'J · Ăn cá',sleep:'E · Ngủ',deposit:'Z · Cất gỗ',withdraw:'X · Lấy gỗ',
   claimJob:'Enter · Lĩnh lương'
  }

@@ -26,6 +26,12 @@ function createRoom(old,clock=Date.now,random=Math.random){
  state.layout??=0
  state.nights??=0
  state.servings??=0
+ const stock=state.market??={apples:4,logs:0,fish:0}
+ function advance(minutes){
+  const before=Math.floor((state.minutes-420)/1440)
+  state.minutes+=minutes
+  if(Math.floor((state.minutes-420)/1440)>before)stock.apples=4
+ }
  world.arrange(state.layout)
  state.stored??=0
  if(state.home)world.setHome(state.home)
@@ -35,7 +41,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
  let npc=brain.update(0)
  function tick(dt){
   if(sessions.some(s=>s&&clock()-s.seen<6000)){
-   state.minutes+=dt*2
+   advance(dt*2)
    const listeners=npc.map((_,i)=>{
     const k=sessions.findIndex(s=>s&&s.chat===i&&clock()-s.seen<1500)
     return state.players[k]
@@ -101,7 +107,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
     const morning=(Math.floor(state.minutes/1440)+1)*1440+420
     while(state.minutes<morning){
      const delta=Math.min(1,morning-state.minutes)
-     state.minutes+=delta
+     advance(delta)
      npc=brain.update(delta/2)
     }
     state.nights++
@@ -187,6 +193,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
   }
   if(cmd.op==='sellFish'){
    if(!near([3.6,9.6],2.5)||!p.fish)return fail('Mang cá đến sạp xanh')
+   stock.fish+=p.fish
    const value=p.fish*4;p.fish=0;p.coins+=value
    return done('Bán cá · +'+value+' xu')
   }
@@ -248,9 +255,18 @@ function createRoom(old,clock=Date.now,random=Math.random){
    p.apples--;p.hunger=Math.max(0,p.hunger-20);return done('Ăn táo',15)
   }
   if(!near([3.6,9.6],2.5))return fail('Hãy tới sạp xanh')
-  if(cmd.op==='sell'&&p.logs){p.coins+=2*p.logs;p.logs=0;return done('Bán gỗ')}
+  if(cmd.op==='sell'&&p.logs){stock.logs+=p.logs;p.coins+=2*p.logs;p.logs=0;return done('Bán gỗ')}
   const price=p.bonds[0].points>=3?1:2
-  if(cmd.op==='buy'&&p.coins>=price){p.coins-=price;p.apples++;return done('Mua táo · −'+price+' xu')}
+  const goods={
+   buy:['apples','táo',price],buyLog:['logs','gỗ',3],buyFish:['fish','cá',5]
+  }
+  if(Object.hasOwn(goods,cmd.op)){
+   const [key,name,cost]=goods[cmd.op]
+   if(!stock[key])return fail('Hết '+name+(key==='apples'?' · Nhập lại lúc 7h':' · Chờ người bán vào sạp'))
+   if(p.coins<cost)return fail('Cần '+cost+' xu để mua '+name)
+   stock[key]--;p[key]++;p.coins-=cost
+   return done('Mua '+name+' · −'+cost+' xu')
+  }
   return fail('Kiểm tra lại túi đồ')
  }
  function request(body){

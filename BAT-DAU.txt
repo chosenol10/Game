@@ -1,4 +1,6 @@
-﻿LÀNG NHỎ v1.1    |    NHỊP SỐNG TRONG LÀNG
+﻿LÀNG NHỎ v1.2.1    |    NHỊP SỐNG TRONG LÀNG
+
+Sạp xanh dùng chung kho cho cả phòng. Bấm B xem túi và kho. Tại sạp, bấm 1 bán hết gỗ (2 xu mỗi khúc), 4 bán hết cá (4 xu mỗi con), 5 mua một gỗ (3 xu), 6 mua một cá (5 xu). Gỗ và cá chỉ có khi người chơi bán vào. Phím 2 mua một táo (2 xu, còn 1 xu khi có 3 tim với Mai). Lúc 7h mỗi ngày trong game, sạp bổ sung táo cho đủ 4 quả.
 
 1. Giải nén toàn bộ vào thư mục bạn có quyền ghi.
 2. Trên Windows có Node.js 22 trở lên, mở Choi-LAN.cmd.
