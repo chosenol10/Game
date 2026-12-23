@@ -18,3 +18,4 @@ T16,QA,review,"LAN RC2. Câu cá và giao gỗ cho Mai đã qua kiểm thử má
 T17,Developer,review,"RC3 nhà và kho chung. Tests/lan-client.cjs và Tests/lan.cjs. Chờ thử hai máy."
 T18,Developer,review,"RC4 nội thất LAN và ngủ chung. Xem Docs/Review-v1.md. Chờ thử trên hai thiết bị."
 T19,Developer,review,"RC5 nấu cá chung và hiển thị phiên bản. Kiểm thử bàn ăn trong Tests/lan-client.cjs và Tests/lan.cjs."
+T20,Developer,review,"RC6 bảng việc làm LAN. Tests/lan-client.cjs và Tests/lan.cjs. Chờ thử trên hai thiết bị."

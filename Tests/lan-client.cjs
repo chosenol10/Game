@@ -12,7 +12,7 @@ let panel,next
 const nodes={}
 const node=id=>nodes[id]??={style:{},blur(){},querySelector:node}
 const ctx=vm.createContext({THREE,innerWidth:1280,innerHeight:720,devicePixelRatio:1,performance,
- document:{body:{append(){}},getElementById:node,querySelector:node,createElement:id=>id==='form'?panel=node(id):{style:{}}},
+ document:{body:{append(){}},getElementById:node,querySelector:node,createElement:id=>id==='form'?panel=node(id):id==='section'?node(id):{style:{}}},
  location:{hash:'#'+room.tickets[0]},AbortSignal,setTimeout:f=>next=f,
  fetch:async(_,options)=>({ok:true,json:async()=>structuredClone(room.request(JSON.parse(options.body)))}),
  requestAnimationFrame(){},onresize:null,onkeydown:null,onkeyup:null,onblur:null})
@@ -26,6 +26,23 @@ async function test(){
   await next()
   run('frame(1/60)')
  }
+ await press('KeyV')
+ assert.match(nodes.section.innerHTML,/Ngư dân/)
+ await press('Digit1')
+ assert.equal(room.state.players[0].job.id,0)
+ for(const x of [-3.55,-5.83]){
+  Object.assign(room.state.players[0],{x,z:5.9})
+  run('pos.set('+x+',.03,5.9)')
+  await press('KeyE')
+ }
+ await press('KeyV')
+ assert.match(nodes.section.innerHTML,/Nhận lương/)
+ await press('Enter')
+ assert.equal(room.state.players[0].coins,15)
+ assert.equal(room.state.players[0].job,null)
+ await press('KeyV');await press('Digit2');await press('KeyV');await press('KeyX')
+ assert.equal(room.state.players[0].job,null)
+ console.log('PASS RC6 board, harvesting, pay and cancellation')
  for(const key of ['KeyH','KeyD','KeyW','Enter'])await press(key)
  assert.ok(run('home.lot===1&&home.roof===1&&!plan&&logs===1'))
  await press('KeyH')
@@ -39,13 +56,14 @@ async function test(){
  assert.ok(run('inside'))
  await press('KeyM');await press('KeyL')
  assert.ok(run('layout===1&&style===1'))
- assert.match(nodes.small.textContent,/RC5/)
+ assert.match(nodes.small.textContent,/RC6/)
  run('rp.set(-3,.1,-.8);energy=30')
  await press('KeyK')
  assert.match(nodes.indoor.textContent,/Còn 2 phần/)
  assert.ok(run('fish===0&&logs===0&&desk.children.filter(c=>c.isGroup&&c.visible).length===2'))
  await press('KeyJ')
- assert.ok(run('energy===50&&hunger===25&&desk.children.filter(c=>c.isGroup&&c.visible).length===1'))
+ // 55 initial + 16 from two harvests - 30 from dinner.
+ assert.ok(run('energy===50&&hunger===41&&desk.children.filter(c=>c.isGroup&&c.visible).length===1'))
  console.log('PASS RC5 cooking, plates and dining after moving the table')
  run('rp.set(2.6,.1,1);energy=30')
  await press('KeyE')

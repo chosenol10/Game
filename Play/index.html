@@ -29,6 +29,10 @@ body:has(#building:not([hidden])) :is(aside,#bag,footer){display:none}
 #indoor{bottom:15px;width:max-content;max-width:94%}
 body:has(#indoor:not([hidden])) :is(aside,#bag,footer,#pack,#prompt,#porch,#spot,#social,.person,#dialog){display:none}
 @media(max-width:1000px){body:has(#indoor[hidden]) #clock{top:86px;right:15px;left:auto;transform:none;font-size:12px}}
+#jobs button{display:block;width:100%;padding:12px 16px;margin-top:12px;border:1px solid #ffffff30;border-radius:12px;background:#235147;color:#fffae4;text-align:left;font:inherit;cursor:pointer;line-height:1.5}
+#jobs button b{color:#ffdf95;font-size:17px}
+#jobs button:hover,#jobs button:focus-visible{background:#38695a;border-color:#ffdf95}
+#jobs button:last-child{background:transparent;text-align:center;font-size:13px}
 </style>
 <div class="person" id="person0"></div><div class="person" id="person1"></div><div class="person" id="person2"></div>
 <div id="social" hidden></div><div id="dialog" hidden></div><div id="clock"></div><div id="indoor" hidden></div><aside><small>LÀNG NHỎ　/　MÙA LÚA CHÍN</small><h2 id="task">Gặt ba bó lúa</h2><span id="hint">Đi theo dấu chỉ đường</span></aside>

@@ -85,6 +85,42 @@ function testSideJobs(){
  console.log('PASS two simultaneous catches, timing, resale, Mai, retries, RC1 migration')
 }
 testSideJobs()
+function testCareers(){
+ let now=10000
+ const r=createRoom(null,()=>now,()=>0)
+ const [a,b]=r.state.players
+ const [one,two]=r.tickets.map((ticket,i)=>{
+  const {session}=r.request({join:true,ticket})
+  let seq=0
+  return (op,params={},retry=false)=>r.request({ticket,session,...r.state.players[i],
+   cmd:{op,seq:retry?seq:++seq,rev:r.state.rev,...params}}).result.ok
+ })
+ assert.ok(!one('takeJob',{job:8}))
+ assert.ok(one('takeJob',{job:1})&&two('takeJob',{job:2}))
+ assert.ok(!one('takeJob',{job:0})&&!two('claimJob',{count:1,pay:999}))
+ const w=require('../Play/world.cjs')()
+ const trees=w.forest.map((t,i)=>({x:t.x+1,z:t.z,tree:i})).filter(t=>w.walk(t.x,t.z))
+ for(const t of trees.slice(0,2)){
+  Object.assign(a,{x:t.x,z:t.z})
+  assert.ok(one('chop',{tree:t.tree}))
+  assert.ok(!one('chop',{tree:t.tree}))
+ }
+ assert.equal(a.job.count,2);assert.equal(b.job.count,0)
+ assert.ok(!one('dropJob'))
+ const restored=createRoom(JSON.parse(JSON.stringify(r.state)))
+ assert.deepEqual(restored.state.players[0].job,{id:1,count:2})
+ assert.ok(one('claimJob')&&one('claimJob',{},true)&&!one('claimJob'))
+ assert.equal(a.coins,16);assert.equal(a.logs,4)
+ assert.deepEqual(a.completed,[0,1,0])
+ Object.assign(b,{x:11,z:6})
+ assert.ok(two('cast')&&!two('reel')&&!two('claimJob'))
+ assert.ok(two('cast'));now+=3000
+ assert.ok(two('reel')&&two('claimJob'))
+ assert.equal(b.coins,14);assert.equal(b.fish,1)
+ assert.ok(two('takeJob',{job:2})&&!two('claimJob'))
+ console.log('PASS individual jobs, invalid claim, duplicate payout, reload and new shifts')
+}
+testCareers()
 function testHouse(){
  const r=createRoom(),ps=r.state.players
  function client(i){

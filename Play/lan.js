@@ -1,6 +1,6 @@
 'use strict'
 function connectVillage(){
- const version='RC5'
+ const version='RC6'
  document.title='Làng nhỏ · '+version+' · LAN'
  let servings=0
  const plates=[-.73,-.09].map(x=>{
@@ -24,6 +24,26 @@ function connectVillage(){
  badge.id='lanStatus'
  badge.style.cssText='position:fixed;bottom:92px;left:12px;background:#14372eea;color:white;border-radius:12px;padding:8px 13px;max-width:42%;font-size:13px;pointer-events:none'
  document.body.append(badge)
+ badge.style.whiteSpace='pre-line'
+ const board=document.createElement('section')
+ board.id='jobs'
+ board.hidden=true
+ board.style.cssText='position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,84vw);max-height:78vh;overflow:auto;padding:24px;border:1px solid #d2b780;border-radius:22px;background:#12392ffb;color:#fff5da;box-shadow:0 16px 50px #092d2566;line-height:1.6'
+ document.body.append(board)
+ let jobs=[],job=null,completed=[]
+ function showJobs(){
+  keys.clear();opened=false
+  const rows=jobs.map((j,i)=>`<button type="button" data-code="Digit${i+1}"><b>${i+1}　${j.name} · +${j.pay} xu</b><br>${j.task} · Đã xong ${completed[i]} ca</button>`).join('')
+  const j=jobs[job?.id]
+  const active=j?`<h2>${j.name} · ${job.count}/${j.target}</h2><p>${j.task} · ${j.pay} xu</p><p>${j.hint}</p>`+
+   (job.count>=j.target?'<button data-code="Enter">Enter　Nhận lương</button>':'<button data-code="KeyX">X　Bỏ ca và xóa tiến độ ca này</button>'):rows
+  board.innerHTML='<small>LÀNG NHỎ　/　VIỆC LÀM</small>'+(j?'':'<h2>Chọn ca làm</h2>')+active+'<button data-code="Escape">Esc　Về làng chơi tiếp</button>'
+  board.hidden=false
+ }
+ board.onclick=e=>{
+  const code=e.target.closest('button')?.dataset.code
+  if(code)key({code})
+ }
  const panel=document.createElement('form')
  panel.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#102f2cb8;z-index:8'
  panel.innerHTML='<div style="background:#163c32;padding:28px;border-radius:22px;width:min(88vw,390px)"><small>LÀNG NHỎ / LAN · 2 NGƯỜI</small><h2>Chung một vụ mùa</h2><p>Gặt 3 bó lúa cùng nhau. Bán tại cối xay, mỗi người nhận 3 xu. Quán chỉ có một phần cơm mỗi vụ.</p><input aria-label="Tên" maxlength="18" placeholder="Tên người chơi" style="width:100%;padding:12px;border-radius:8px;border:none"><button style="margin-top:12px;padding:12px;width:100%;background:#ffdb7e;color:#173730;border:none;border-radius:10px;font-weight:bold;cursor:pointer">Vào làng</button><p role="alert"></p></div>'
@@ -55,7 +75,9 @@ function connectVillage(){
   if(me&&(entering||d.correct||layout!==a.layout))rp.set(me.x,.1,me.z)
   if(nights!==null&&a.nights!==nights&&inside)energy=100
   nights=a.nights
-  if(revision!==a.rev){
+  if(joining){jobs=d.jobs;board.hidden=true}
+  if(revision!==a.rev||joining){
+   job=p.job;completed=p.completed
    if(style!==a.style||layout!==a.layout){style=a.style;layout=a.layout;decorate()}
    revision=a.rev
    stored=a.stored
@@ -74,7 +96,10 @@ function connectVillage(){
   if(!inside&&other&&(!peer.hero.visible||peer.hero.position.distanceTo(other)>4))peer.hero.position.set(other.x,other.y,other.z)
   nowName=other?other.name:'Chờ bạn vào'
   const status=version+' · LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+(!inside&&partner?.ready?'Đang chờ ngủ · H về nhà':a.event)
-  if(badge.textContent!==status)badge.textContent=status
+  const task=jobs[job?.id]
+  const work=task?task.name+' '+job.count+'/'+task.target+(job.count>=task.target?' · V nhận lương':' · V xem ca'):'V  Việc làm'
+  const label=inside?status:status+'\n'+work
+  if(badge.textContent!==label)badge.textContent=label
   if(cmd&&d.seq>=cmd.seq){
    const result=d.result||{ok:false,msg:'Không thể đồng bộ'}
    if(cmd.op==='returnHome'&&result.ok)goHome()
@@ -97,7 +122,7 @@ function connectVillage(){
     body:JSON.stringify({ticket,session,join,name:input.value,rx:rp.x,rz:rp.z,ra:guest.hero.rotation.y,x:pos.x,z:pos.z,y:pos.y,angle:hero.rotation.y,cmd,reset:resetting})})
    const d=await r.json()
    if(!r.ok){
-    live=false;ready=false;connected=false;cmd=null;keys.clear();panel.style.display='grid';error.textContent=d.error;button.disabled=false
+    live=false;ready=false;connected=false;cmd=null;keys.clear();board.hidden=true;panel.style.display='grid';error.textContent=d.error;button.disabled=false
     return
    }
    if(join){
@@ -119,6 +144,16 @@ function connectVillage(){
  }
  function key(e){
   if(!ready||!connected||!live)return true
+  if(!board.hidden){
+   if(e.repeat||cmd)return true
+   const id=['Digit1','Digit2','Digit3'].indexOf(e.code)
+   if(!job&&id>=0){send('takeJob');cmd.job=id}
+   else if(job&&e.code==='Enter'&&job.count>=jobs[job.id].target)send('claimJob')
+   else if(job&&e.code==='KeyX'&&job.count<jobs[job.id].target)send('dropJob')
+   else if(!['Escape','KeyV'].includes(e.code))return true
+   board.hidden=true
+   return true
+  }
   if(inside){
    const op={Escape:'exit',KeyH:'exit',KeyM:'color',KeyL:'layout',KeyE:'sleep',KeyK:'cook',KeyJ:'dine'}[e.code]
    if(op&&!e.repeat)send(op)
@@ -146,6 +181,10 @@ function connectVillage(){
     return true
    }
    return false
+  }
+  if(e.code==='KeyV'){
+   if(!e.repeat&&!cmd)showJobs()
+   return true
   }
   if(e.code==='KeyC'){
    if(e.repeat||cmd)return true

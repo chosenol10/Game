@@ -1,6 +1,8 @@
-# Làng nhỏ · 1.0 RC5
+# Làng nhỏ · 1.0 RC6
 
 **Hai người** — chủ phòng mở [Choi-LAN.cmd](Choi-LAN.cmd) trên Windows với Node.js 22+. Gửi đường dẫn MOI BAN cho người cùng mạng. [Cách chơi LAN](Play/LAN.md) · [Kết quả kiểm thử](Docs/Review-v1.md)
+
+Bấm **V** ngoài trời trong LAN để chọn nghề và nhận lương.
 
 ## Chơi đơn WebGL 0.9
 

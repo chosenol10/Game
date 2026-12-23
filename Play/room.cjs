@@ -1,5 +1,13 @@
 const {randomBytes}=require('node:crypto')
 const token=()=>randomBytes(16).toString('hex')
+const jobs=[
+ {name:'Nông dân',task:'Gặt 2 bó lúa',hint:'E gần dấu vàng ở ruộng. Có thể làm qua nhiều vụ.',target:2,pay:5},
+ {name:'Tiều phu',task:'Chặt 2 cây',hint:'F sát cây. Cây mọc lại vào vụ mới.',target:2,pay:6},
+ {name:'Ngư dân',task:'Câu 1 cá',hint:'C bên bờ sông, bấm C lần nữa khi cá cắn.',target:1,pay:4}
+]
+function credit(p,id){
+ if(p.job?.id===id&&p.job.count<jobs[id].target)p.job.count++
+}
 function player(i){
  return {name:i?'Khách':'Chủ làng',x:i?1:-1,z:9.6,y:.03,angle:0,coins:10,logs:0,apples:0,hunger:55}
 }
@@ -9,6 +17,8 @@ function createRoom(old,clock=Date.now,random=Math.random){
  for(const p of state.players){
   p.fish??=0
   p.contract??=0
+  p.job??=null
+  p.completed??=[0,0,0]
  }
  state.style??=0
  state.layout??=0
@@ -86,6 +96,23 @@ function createRoom(old,clock=Date.now,random=Math.random){
    }
    return fail('Đến cạnh giường để ngủ')
   }
+  if(cmd.op==='takeJob'){
+   if(p.job||!Number.isInteger(cmd.job)||!jobs[cmd.job])return fail('Không thể nhận ca này')
+   p.job={id:cmd.job,count:0}
+   return done('Nhận ca · '+jobs[cmd.job].name)
+  }
+  if(cmd.op==='claimJob'||cmd.op==='dropJob'){
+   if(!p.job)return fail('Chưa nhận ca')
+   const {id,count}=p.job,job=jobs[id]
+   if(cmd.op==='dropJob'){
+    if(count>=job.target)return fail('Ca đã xong, hãy nhận lương')
+    p.job=null
+    return done('Đã bỏ ca')
+   }
+   if(count<job.target)return fail('Chưa hoàn thành ca')
+   p.coins+=job.pay;p.completed[id]++;p.job=null
+   return done(job.name+' · Nhận '+job.pay+' xu')
+  }
   const bank=Math.abs(p.z-2)>2.1&&((p.x>=9.6&&p.x<=11.8)||(p.x>=17.2&&p.x<=19.4))
   if(cmd.op==='cast'){
    if(!bank||p.y>.05)return fail('Đứng sát bờ và tránh cầu')
@@ -99,6 +126,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
    if(!c||!bank||!near([c.x,c.z],.45))return fail('Hãy thả câu tại đây trước')
    if(now<c.bite)return fail('Kéo quá sớm')
    if(now>c.bite+2000)return fail('Cá đã thoát')
+   credit(p,2)
    p.fish++;p.hunger=Math.min(100,p.hunger+2)
    return done('Bắt được 1 cá',-3)
   }
@@ -147,6 +175,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
    const i=state.stage
    if(!near(world.goals[i],1.85))return fail('Hãy tới gần dấu vàng')
    if(i<3){
+    credit(p,0)
     state.stage++
     p.hunger=Math.min(100,p.hunger+8)
     return done('Gặt bó '+state.stage+'/3',-4)
@@ -165,6 +194,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
   if(cmd.op==='chop'){
    const t=Number.isInteger(cmd.tree)&&world.forest[cmd.tree]
    if(!t||state.cut.includes(cmd.tree)||!near([t.x,t.z],2.15))return fail('Không thể chặt cây này')
+   credit(p,1)
    state.cut.push(cmd.tree);p.logs+=2;p.hunger=Math.min(100,p.hunger+5)
    return done('Chặt cây · +2 gỗ',-6)
   }
@@ -214,7 +244,7 @@ function createRoom(old,clock=Date.now,random=Math.random){
   if(correct&&body.cmd&&body.cmd.seq===s.seq+1){
    s.seq++;s.result={ok:false,msg:'Vị trí vừa đồng bộ. Vui lòng thử lại.'}
   }
-  return {state,npc,i,rooms:sessions.map(a=>a?.room||null),bite:s.cast?s.cast.bite-now:null,session:s.id,correct,seq:s.seq,result:s.result,
+  return {state,npc,i,jobs:body.join?jobs:undefined,rooms:sessions.map(a=>a?.room||null),bite:s.cast?s.cast.bite-now:null,session:s.id,correct,seq:s.seq,result:s.result,
    online:sessions.map(a=>!!a&&now-a.seen<6000)}
  }
  return {state,tickets,request,tick}

@@ -1,4 +1,4 @@
-# Làng nhỏ 1.0 RC5 · Hai người cùng làng
+# Làng nhỏ 1.0 RC6 · Hai người cùng làng
 
 ## Mở phòng
 
@@ -6,6 +6,18 @@
 2. Mở đường dẫn **CHU PHONG** trên máy chủ nếu trình duyệt chưa tự mở. Nhập tên và bấm **Vào làng**.
 3. Gửi riêng đúng một đường dẫn **MOI BAN** cho bạn cùng mạng Wi-Fi hoặc Ethernet. Nếu có nhiều địa chỉ, chọn địa chỉ IPv4 của kết nối đang dùng. Máy khách chỉ cần trình duyệt WebGL và bàn phím. Nếu không kết nối được, kiểm tra hai máy có cùng mạng riêng, mạng có cô lập thiết bị không và Node có được phép nhận kết nối riêng ở cổng TCP 4780 không. Không cần mở cổng trên router.
 4. Kiểm tra góc trái hiển thị **LAN 2/2** và tên người còn lại. Để ra khỏi phòng, đóng tab. Chờ 6 giây trước khi mở lại cùng liên kết nếu bị báo chỗ đang dùng. Chủ phòng dùng Ctrl+C để lưu và dừng. Khi mở lại sẽ có liên kết mới.
+
+## Việc làm · RC6
+
+Bấm V ngoài trời khi đang rảnh. Chọn bằng chuột hoặc phím số.
+
+| Phím | Nghề | Mục tiêu cá nhân | Tiền công |
+|---|---|---|---|
+| 1 | Nông dân | Gặt 2 bó bằng E | 5 xu |
+| 2 | Tiều phu | Chặt 2 cây bằng F | 6 xu |
+| 3 | Ngư dân | Câu 1 cá bằng C | 4 xu |
+
+Mỗi người nhận một ca riêng. Chỉ hành động thành công sau khi nhận ca mới được tính. Nếu hết lúa, hãy bán và ăn cơm để sang vụ mới. Ca vẫn giữ tiến độ qua vụ và khi mở lại phòng. V mở bảng, Esc đóng bảng, X bỏ ca chưa xong và mất tiến độ ca đó. Khi đủ chỉ tiêu, bấm V rồi Enter để nhận lương và có thể nhận ca mới. Bạn vẫn giữ gỗ và cá, lúa vẫn thuộc ruộng chung.
 
 ## Mục tiêu chung
 
