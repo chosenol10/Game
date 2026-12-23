@@ -4,11 +4,36 @@ const port=Number(process.env.LANG_PORT||4780)
 const local=process.argv.includes('--local')
 const path=__dirname+'/../.studio/lan-'+port+'.json'
 fs.mkdirSync(__dirname+'/../.studio',{recursive:true})
-const room=createRoom(fs.existsSync(path)?JSON.parse(fs.readFileSync(path,'utf8')):null)
+const backup=path+'.bak'
+function load(file){
+ const a=JSON.parse(fs.readFileSync(file,'utf8'))
+ if(!Array.isArray(a?.players)||a.players.length!==2||!Array.isArray(a.cut)||
+    !Number.isInteger(a.stage)||a.stage<0||a.stage>4||!Number.isFinite(a.minutes)||
+    !Number.isSafeInteger(a.rev)||!a.players.every(p=>[p?.x,p?.z,p?.coins,p?.logs,p?.hunger].every(Number.isFinite)))
+  throw Error('Du lieu phong khong hop le')
+ return createRoom(a)
+}
+function openRoom(){
+ if(!fs.existsSync(path)&&!fs.existsSync(backup))return createRoom()
+ try{return load(path)}catch(err){
+  if(!fs.existsSync(backup))throw err
+  const restored=load(backup)
+  if(fs.existsSync(path))fs.copyFileSync(path,path+'.damaged-'+Date.now(),fs.constants.COPYFILE_EXCL)
+  console.warn('Da khoi phuc phong tu ban sao .bak')
+  return restored
+ }
+}
+const room=openRoom()
 const ips=Object.values(os.networkInterfaces()).flat().filter(n=>n.family==='IPv4'&&!n.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address)).map(n=>n.address)
+let previous=''
 function persist(){
- fs.writeFileSync(path+'.tmp',JSON.stringify(room.state))
- fs.renameSync(path+'.tmp',path)
+ const data=JSON.stringify(room.state)
+ if(data===previous)return
+ for(const file of [path,backup]){
+  fs.writeFileSync(file+'.tmp',data,{flush:true})
+  fs.renameSync(file+'.tmp',file)
+ }
+ previous=data
 }
 const pages=new Map()
 for(const file of ['game.js','lan.js','rules.js','vendor/three.min.js','vendor/LICENSE']){
@@ -39,8 +64,14 @@ const app=http.createServer(async(req,res)=>{
   res.end(JSON.stringify(output))
  }catch(e){res.statusCode=400;res.end(JSON.stringify({error:e.message}))}
 })
+app.on('error',err=>{
+ console.error(err.code==='EADDRINUSE'?'Cong '+port+' dang duoc dung. Dong phong cu bang Ctrl+C roi mo lai.':err.message)
+ process.exit(1)
+})
 app.listen(port,local?'127.0.0.1':'0.0.0.0',()=>{
+ persist()
  const host='http://127.0.0.1:'+port+'/#'+room.tickets[0]
+ console.log('Lang nho v1.0 - LAN')
  console.log('CHU PHONG  '+host)
  for(const ip of local?['127.0.0.1']:ips)console.log('MOI BAN    http://'+ip+':'+port+'/#'+room.tickets[1])
  if(!local&&!ips.length)console.log('Khong tim thay IP LAN. Kiem tra ket noi Wi-Fi.')
@@ -48,9 +79,5 @@ app.listen(port,local?'127.0.0.1':'0.0.0.0',()=>{
  if(process.argv.includes('--open'))require('node:child_process').execFile('explorer.exe',[host],()=>{})
 })
 setInterval(()=>room.tick(.1),100)
-let previous=''
-setInterval(()=>{
- const data=JSON.stringify(room.state)
- if(data!==previous){persist();previous=data}
-},5000)
+setInterval(persist,5000)
 process.on('SIGINT',()=>{persist();process.exit()})

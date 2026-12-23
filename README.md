@@ -1,4 +1,8 @@
-# Làng nhỏ · 1.0 RC8
+# Làng nhỏ · v1.0
+
+[Tải bản phát hành v1.0](https://github.com/chosenol10/Game/releases/tag/v1.0) · [Hướng dẫn bắt đầu](BAT-DAU.txt)
+
+Bản WebGL cho một hoặc hai người trong phòng LAN. Chạy Choi-LAN.cmd để dùng đầy đủ nghề nghiệp, quan hệ và bếp chung kể cả khi chơi một mình. Đã thử hai phiên trên một máy. Chưa xác nhận hai thiết bị vật lý riêng biệt.
 
 **Hai người** — chủ phòng mở [Choi-LAN.cmd](Choi-LAN.cmd) trên Windows với Node.js 22+. Gửi đường dẫn MOI BAN cho người cùng mạng. [Cách chơi LAN](Play/LAN.md) · [Kết quả kiểm thử](Docs/Review-v1.md)
 

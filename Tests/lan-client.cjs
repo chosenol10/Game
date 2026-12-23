@@ -61,7 +61,7 @@ async function test(){
  assert.ok(run('inside'))
  await press('KeyM');await press('KeyL')
  assert.ok(run('layout===1&&style===1'))
- assert.match(nodes.small.textContent,/RC8/)
+ assert.match(nodes.small.textContent,/v1\.0/)
  await press('KeyI')
  assert.match(nodes.section.innerHTML,/Trong nhà/)
  await press('Escape')

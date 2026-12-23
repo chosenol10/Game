@@ -1,4 +1,10 @@
-# Đánh giá trước v1.0
+# Nghiệm thu Làng nhỏ v1.0
+
+Phạm vi phát hành là WebGL và máy chủ LAN trên Windows. Bản đơn ngoại tuyến 0.9 và Studio 0.3 giữ phiên bản riêng. G5 vẫn mở cho đến khi thử trên hai thiết bị vật lý.
+
+Với 30 vụ chia đều cho hai người, mỗi vụ tạo 6 xu từ bán lúa chung và 5 xu tiền công, trừ 3 xu tiền cơm. Hai ví từ 10 xu lên 130 xu mỗi người. Thử lại toàn bộ lệnh cho kết quả như nhau. Phép thử dùng mức giá gốc, chưa đánh giá lạm phát khi chơi dài hạn.
+
+Máy chủ ghi bản sao .bak và khôi phục khi tệp chính bị cắt. Kiểm thử dùng dữ liệu tạm và kiểm tra lại hai ví, túi đồ, số vụ, tệp hỏng và liên kết mới. Các lệnh nghiệm thu gồm test.ps1, node Tests/studio.mjs, node Tests/village3d.cjs, node Tests/lan-client.cjs và node Tests/lan.cjs --network.
 
 | Phần | Đã kiểm tra | Kết luận |
 |---|---|---|
@@ -6,9 +12,9 @@
 | Studio | Tests/studio.mjs kiểm tra quy trình, lỗi biên dịch, duyệt, hoàn tác và mở lại | Đạt với phản hồi AI giả lập và C# thật. Chưa phải hệ thống tự phát triển mọi tính năng. |
 | Game WebGL | Tests/village3d.cjs kiểm tra ruộng, va chạm, mua bán, NPC, cá, nhà, giường, lưu và năng lượng | Đạt logic. Không dùng kết quả này để suy ra FPS trên máy khác. |
 | Phòng hai người | Hai tab 3D thấy nhau, gặt trên một tab và kiểm tra lúa chung ở cả hai. Tests/lan.cjs kiểm tra giao dịch, tranh tài nguyên, gửi lặp, nối lại và khởi động lại. | Đạt trên một máy. Chạy thêm --network để đi qua địa chỉ IPv4 nội bộ thay vì chỉ loopback. |
-| Mốc G5 | Kiểm tra qua hai thiết bị vật lý khác nhau | Chưa xác nhận. Giữ nhãn RC1. |
+| Mốc G5 | Kiểm tra qua hai thiết bị vật lý khác nhau | Chưa xác nhận. |
 
-## Quyết định
+## Lịch sử RC1
 
 Phòng LAN có luật chơi riêng để tránh hai trình duyệt cùng sửa một kho. Máy chủ tạo bản đồ từ cùng mã cảnh, kiểm tra giao dịch theo khoảng cách và phiên bản trạng thái, giới hạn hai chỗ và lưu hai ví. Máy khách dự đoán chuyển động, nội suy đồng đội và không ghi vào lượt chơi đơn. Đây là đồng bộ trong mạng tin cậy, chưa có bảo vệ chống gian lận toàn diện.
 

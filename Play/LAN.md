@@ -1,4 +1,6 @@
-# Làng nhỏ 1.0 RC8 · Hai người cùng làng
+# Làng nhỏ v1.0 · Hai người cùng làng
+
+Để tiếp tục chơi sau khi cập nhật, dừng phòng bằng Ctrl+C và sao lưu thư mục .studio. Giữ thư mục này ở cạnh Choi-LAN.cmd và dùng lại cùng cổng. Máy chủ lưu thêm bản sao .bak. Khi tệp JSON bị cắt, máy chủ giữ tệp lỗi với đuôi .damaged kèm thời gian và thử đọc bản sao. Sao lưu riêng trước khi nâng cấp vì bản .bak được cập nhật theo tiến độ.
 
 ## Hướng dẫn và đồ họa
 
@@ -11,7 +13,7 @@ Bấm I khi rảnh để xem phím trong nhà hoặc ngoài làng. Bấm I hoặ
 3. Gửi riêng đúng một đường dẫn **MOI BAN** cho bạn cùng mạng Wi-Fi hoặc Ethernet. Nếu có nhiều địa chỉ, chọn địa chỉ IPv4 của kết nối đang dùng. Máy khách chỉ cần trình duyệt WebGL và bàn phím. Nếu không kết nối được, kiểm tra hai máy có cùng mạng riêng, mạng có cô lập thiết bị không và Node có được phép nhận kết nối riêng ở cổng TCP 4780 không. Không cần mở cổng trên router.
 4. Kiểm tra góc trái hiển thị **LAN 2/2** và tên người còn lại. Để ra khỏi phòng, đóng tab. Chờ 6 giây trước khi mở lại cùng liên kết nếu bị báo chỗ đang dùng. Chủ phòng dùng Ctrl+C để lưu và dừng. Khi mở lại sẽ có liên kết mới.
 
-## Quan hệ với dân làng · RC7
+## Quan hệ với dân làng
 
 Ngoài trời, bấm N để xem hướng và khoảng cách tới từng người. Lại gần và bấm T để nói chuyện, P trong hội thoại để tặng một món trong túi. T hoặc Esc đóng hội thoại. Mỗi ngày trong game, lần trò chuyện đầu tiên tăng 1 tim và lần tặng quà tăng 2 tim cho từng người. Tối đa 5 tim. Hoàn thành việc giao gỗ cho Mai được thêm 1 tim, kể cả khi dùng dữ liệu cũ.
 
@@ -23,7 +25,7 @@ Ngoài trời, bấm N để xem hướng và khoảng cách tới từng ngư�
 
 Quan hệ lưu riêng theo chỗ chủ và khách. Cư dân dừng khi nói chuyện và tiếp tục lộ trình khi bạn rời đi. Lời thoại theo quy tắc trong game, không cần dịch vụ AI bên ngoài.
 
-## Việc làm · RC6
+## Việc làm
 
 Bấm V ngoài trời khi đang rảnh. Chọn bằng chuột hoặc phím số.
 
@@ -53,9 +55,9 @@ Bấm H tới cửa rồi E vào nhà. WASD di chuyển, M đổi màu, L đổi
 
 Đến cạnh giường và bấm E. Nếu có hai người online, cả hai cần đồng ý. Bấm E lần nữa hoặc rời giường để hủy chờ. Đổi bố trí cũng hủy chờ. Nếu người kia thoát, chờ 6 giây rồi hủy và bấm lại. Khi ngủ xong, đồng hồ chuyển sang 07:00 hôm sau, năng lượng đầy và độ đói tăng 12 điểm.
 
-## Bữa cá chung · RC5
+## Bữa cá chung
 
-Kiểm tra chữ RC5 trên màn hình vào làng. Mỗi người có thể nấu tại bàn có đèn trong nhà. Bấm H rồi E để vào nhà đã xây. Đi sát bàn, bấm K để dùng 1 cá và 1 gỗ trong túi nấu 2 phần. Bấm J để ăn 1 phần, giảm 30 điểm đói và hồi 20 năng lượng. Cả hai dùng chung đĩa trên bàn. Ăn hết mới nấu tiếp. Phần còn lại được lưu khi đóng phòng.
+Kiểm tra chữ v1.0 trên màn hình vào làng. Mỗi người có thể nấu tại bàn có đèn trong nhà. Bấm H rồi E để vào nhà đã xây. Đi sát bàn, bấm K để dùng 1 cá và 1 gỗ trong túi nấu 2 phần. Bấm J để ăn 1 phần, giảm 30 điểm đói và hồi 20 năng lượng. Cả hai dùng chung đĩa trên bàn. Ăn hết mới nấu tiếp. Phần còn lại được lưu khi đóng phòng.
 
 ## Việc riêng của mỗi người
 

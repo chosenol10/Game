@@ -1,0 +1,14 @@
+﻿LÀNG NHỎ v1.0    |    MÙA LÚA CHÍN
+
+1. Giải nén toàn bộ vào thư mục bạn có quyền ghi.
+2. Trên Windows có Node.js 22 trở lên, mở Choi-LAN.cmd.
+3. Bấm Vào làng. Có thể chơi ngay một mình. Giữ cửa sổ lệnh mở.
+4. Muốn chơi cùng bạn, gửi riêng đường dẫn MOI BAN cho người cùng mạng.
+   Chọn địa chỉ IPv4 của Wi-Fi hoặc Ethernet đang dùng. Chỉ dùng mạng tin cậy.
+5. Bấm I để tra phím. Thử V rồi 1 để nhận ca gặt. Đi WASD tới dấu vàng,
+   bấm E gặt 2 bó rồi V và Enter nhận 5 xu. Bấm G đổi đồ họa.
+6. Dừng phòng bằng Ctrl+C. Giữ .studio cạnh Choi-LAN.cmd để chơi tiếp.
+   Mỗi lần mở phòng sẽ có liên kết mới.
+
+Bản ngoại tuyến 0.9 đi kèm mở bằng Play/index.html, lưu riêng trong trình duyệt.
+Hướng dẫn chi tiết nằm trong Play/LAN.md.

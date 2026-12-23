@@ -1,6 +1,6 @@
 'use strict'
 function connectVillage(){
- const version='RC8'
+ const version='v1.0'
  document.title='Làng nhỏ · '+version+' · LAN'
  let servings=0
  const plates=[-.73,-.09].map(x=>{

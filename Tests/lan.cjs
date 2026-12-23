@@ -255,6 +255,31 @@ function testIndoor(){
  console.log('PASS two-player sleep, cancel, stale request, offline guest, interior persistence')
 }
 testIndoor()
+function testSeasons(){
+ const r=createRoom()
+ const clients=r.tickets.map(ticket=>({ticket,session:r.request({ticket,join:true}).session,seq:0}))
+ for(let round=0;round<30;round++){
+  const i=round%2,p=r.state.players[i],c=clients[i]
+  function act(op,x,z){
+   Object.assign(p,{x,z})
+   const msg={...c,...p,cmd:{op,job:0,seq:++c.seq,rev:r.state.rev}}
+   assert.ok(r.request(msg).result.ok)
+   assert.ok(r.request(msg).result.ok)
+  }
+  act('takeJob',-3.55,5.9)
+  for(const x of [-3.55,-5.83,-8.11])act('use',x,5.9)
+  act('claimJob',-8.11,5.9)
+  act('use',-5,-8.3)
+  act('use',7,-3.15)
+  assert.equal(r.state.round,round+1)
+  assert.equal(r.state.stage,0)
+  assert.equal(r.state.food,0)
+  assert.equal(r.state.players.reduce((sum,q)=>sum+q.coins,0),20+8*(round+1))
+ }
+ assert.deepEqual(r.state.players.map(p=>p.coins),[130,130])
+ console.log('PASS 30 alternating crops, replayed actions and exact balances')
+}
+testSeasons()
 async function testHttp(){
  const port=String(20000+Math.floor(Math.random()*30000))
  const network=process.argv.includes('--network')
@@ -316,6 +341,17 @@ async function testHttp(){
   const reloaded=await post({ticket:fresh[1],join:true})
   assert.equal(reloaded.state.round,1)
   assert.deepEqual(reloaded.state.players,again.state.players)
+  const exited=new Promise(resolve=>child.once('exit',resolve))
+  child.kill();await exited
+  assert.equal(JSON.parse(fs.readFileSync(file+'.bak')).round,1)
+  fs.writeFileSync(file,'{"stage":')
+  child=start()
+  const recovered=await readTickets()
+  const restore=await post({ticket:recovered[0],join:true})
+  assert.deepEqual(restore.state.players,again.state.players)
+  assert.equal(restore.state.round,1)
+  assert.ok(fs.readdirSync(dir+'/.studio').some(f=>f.includes('.damaged-')))
+  console.log('PASS damaged save preserved and recovered from backup')
   console.log('PASS server restart, saved inventory and rotated invite links')
   console.log('PASS HTTP two clients, one last meal charged, replay, rejoin and disk save')
  }finally{child.kill()}
