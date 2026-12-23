@@ -23,3 +23,4 @@ T21,Developer,review,"RC7 quan hệ với Mai, An, Lan. Tests/lan-client.cjs và
 T22,Developer,review,"RC8 độ phân giải tự động, camera và hướng dẫn I. Đã thử WebGL. Chờ kiểm tra hai thiết bị."
 T23,QA,review,"v1.0 WebGL. Nghiệm thu kinh tế, khôi phục và gói Windows. G5 chờ hai thiết bị."
 T24,AI,review,"Coach cá nhân cho từng tab. Tests/coach.cjs, Tests/lan-client.cjs và Tests/lan.cjs."
+T25,QA,done,"Playtester. 4 kịch bản đạt 38 đối chiếu. Đã kiểm tra phiếu và xem đường đi trong Studio. Tests/studio.mjs phát hiện sai giá cá trên bản sao."

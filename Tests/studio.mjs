@@ -18,7 +18,7 @@ assert.deepEqual(calls,['Director','Design','QA','Design','QA'])
 await assert.rejects(plan('test',async r=>r==='Director'?'Design':'REVISE'),/QA/)
 fs.mkdirSync('build',{recursive:true})
 const cwd=fs.mkdtempSync('build/studio-')
-for(const f of ['Studio','Game/Assets/Core','Tests/Smoke.cs','Tests/Play.cs']) fs.cpSync(f,cwd+'/'+f,{recursive:true})
+for(const f of ['Studio','Play','Game/Assets/Core','Tests/Smoke.cs','Tests/Play.cs']) fs.cpSync(f,cwd+'/'+f,{recursive:true})
 assert.throws(()=>render({Price:'File.Read()',Relief:'40'}))
 const j={id:'candidate',kind:'code',steps:[],goal:'discount',status:'review'}
 const answersCode=['scope','cases','rules','{"Price":"3 ?","Relief":"50"}','{"Price":"coins < 5 ? 2 : 3","Relief":"50"}','PASS']
@@ -82,4 +82,23 @@ try{
  p=await start()
  assert.deepEqual((await api()).jobs.map(j=>j.status),['undone','done','rejected','blocked'])
  console.log('PASS routing, QA revision, blocked, local pipeline, approval, stale edits, restart')
+ const qa={action:'new',kind:'playtest'}
+ await api(qa)
+ const success=(await finish()).at(-1)
+ assert.equal(success.status,'passed',success.error)
+ assert.equal(success.steps.length,4)
+ const trace=await (await fetch(origin+'/playtest/'+success.id)).json()
+ assert.equal(trace.passed,4)
+ assert.ok(trace.cases.every(c=>c.trace.some(t=>/^Key[WASD]$/.test(t.key))))
+ await api({action:'approve',id:success.id},400)
+ const file=cwd+'/Play/room.cjs'
+ fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('value=p.fish*4','value=p.fish*1'))
+ await api(qa)
+ const fail=(await finish()).at(-1)
+ assert.equal(fail.status,'failed')
+ assert.match(fail.error,/Ví sau bán cá · Cần 18, nhận 15/)
+ assert.equal(fail.steps.filter(s=>s.failed).length,1)
+ assert.notEqual(success.hash,fail.hash)
+ assert.ok(!fs.readdirSync(cwd+'/.studio').some(f=>f.startsWith('lan-')))
+ console.log('PASS Playtester QA, route logs and isolated fish-price regression')
 }finally{p.kill()}

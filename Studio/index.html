@@ -18,9 +18,19 @@ summary{cursor:pointer;padding:5px}b{background:#e2f2df;padding:4px 10px;border-
 #stats div{padding:10px;background:#ffffff12;border-radius:10px}#stats strong{display:block;font:28px Georgia}
 #buy{background:#ffd67c;color:#203f38}#game button:disabled{opacity:.55}
 progress{accent-color:#247962;width:100%}#feedback{color:#ffe3a0}
+#qa{border-top:4px solid #267c68;margin-top:18px}
+#qa button:disabled{opacity:.6;cursor:wait}
+.failed{background:#ffe3d9;color:#942f16}
+.route{display:block;width:100%;max-width:540px;border-radius:12px;margin:12px 0}
 </style>
 <main><header><strong>◈　LÀNG NHỎ　 /　 STUDIO 03</strong><small id="stock"></small></header>
 <h1>Bàn điều phối</h1><div id="counts"></div>
+<article id="qa">
+<div class="line"><h2>AI Playtester</h2><small>QA　/　PHÒNG THỬ RIÊNG</small></div>
+<p>Bot tự tìm đường, gặt lúa, chặt cây, câu cá và tặng quà cho Mai. Chạy mô phỏng bằng phím, không dùng GPU hoặc sửa dữ liệu người chơi.</p>
+<button id="runQA">Chạy 4 kịch bản</button><button class="alt" id="latestQA" hidden>Xem phiếu QA</button>
+<p id="qaState" role="status"></p>
+</article>
 <article id="game">
 <div class="line"><h2>Bữa trưa của Nam</h2><small id="mode">Bản hiện tại</small></div>
 <div id="stats"></div><p id="feedback" role="status">Đang biên dịch C#…</p>
@@ -42,11 +52,49 @@ progress{accent-color:#247962;width:100%}#feedback{color:#ffe3a0}
 <p id="error" role="alert"></p><div id="list"></div></main>
 <script>
 const $=id=>document.getElementById(id)
-const names={undone:'Đã hoàn tác',queued:'Xếp hàng',running:'Đang làm',review:'Chờ bạn duyệt',blocked:'Bị chặn',done:'Đã duyệt',rejected:'Đã từ chối'}
+const names={passed:'Đạt',failed:'Phát hiện lỗi',undone:'Đã hoàn tác',queued:'Xếp hàng',running:'Đang làm',review:'Chờ bạn duyệt',blocked:'Bị chặn',done:'Đã duyệt',rejected:'Đã từ chối'}
 function add(parent,tag,text,cls=''){
  const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e
 }
 let last='',busy=false
+async function replay(box,id,button){
+ button.disabled=true
+ try{
+  const response=await fetch('/playtest/'+id)
+  if(!response.ok)throw Error('Không đọc được bản ghi QA')
+  const {cases}=await response.json()
+  const wrap=add(box,'div','')
+  const select=add(wrap,'select','')
+  select.setAttribute('aria-label','Kịch bản')
+  cases.forEach((c,i)=>add(select,'option',c.name).value=i)
+  const canvas=add(wrap,'canvas','','route')
+  canvas.width=540;canvas.height=250
+  const g=canvas.getContext('2d')
+  const slider=add(wrap,'input','');slider.type='range';slider.min=0
+  slider.setAttribute('aria-label','Bước mô phỏng')
+  const info=add(wrap,'p','')
+  const draw=()=>{
+   const trace=cases[select.value].trace,k=Number(slider.value),t=trace[k]
+   g.fillStyle='#153d34';g.fillRect(0,0,540,250)
+   if(!t){info.textContent='Kịch bản dừng trước bước đầu.';return}
+   const x=p=>270+p.x*12,y=p=>115+p.z*10
+   g.fillStyle='#2d6670';g.fillRect(412,0,64,250)
+   g.font='13px Segoe UI';g.fillStyle='#d8e9cc'
+   for(const [a,b,label] of [[-5,-8,'Cối xay'],[7,-3,'Quán'],[-7,6,'Ruộng'],[3,9.6,'Sạp'],[13,6,'Sông']])g.fillText(label,x({x:a}),y({z:b})-12)
+   for(const [n,color] of [[trace.length-1,'#759c8d'],[k,'#ffd978']]){
+    g.beginPath();g.strokeStyle=color;g.lineWidth=3
+    for(const p of trace.slice(0,n+1))g.lineTo(x(p),y(p))
+    g.stroke()
+   }
+   g.fillStyle='#fff';g.beginPath();g.arc(x(t),y(t),6,0,2*Math.PI);g.fill()
+   info.textContent='Bước '+(k+1)+'/'+trace.length+' · '+t.key.replace('Key','').replace('Digit','').replace('wait','Chờ')+' · '+t.coins+' xu · X '+t.x+' / Z '+t.z
+  }
+  select.onchange=()=>{slider.max=Math.max(0,cases[select.value].trace.length-1);slider.value=slider.max;draw()}
+  slider.oninput=draw
+  select.value=Math.max(0,cases.findIndex(c=>!c.ok));select.onchange()
+  button.remove()
+ }catch(e){button.disabled=false;$('error').textContent=e.message}
+}
 async function refresh(body){
  if(!body&&busy)return
  if(body){busy=true;$('error').textContent=''}
@@ -59,13 +107,19 @@ async function refresh(body){
  if(key===last)return
  last=key
  const jobs=data.jobs
+ const qa=jobs.findLast(j=>j.kind==='playtest')
+ $('runQA').disabled=!!qa&&['running','queued'].includes(qa.status)
+ $('qaState').textContent=qa?[names[qa.status],qa.result,qa.error].filter(Boolean).join(' · '):'Chưa chạy. Kết quả sẽ vào Sổ bàn giao.'
+ $('latestQA').hidden=!qa
+ if(qa)$('latestQA').onclick=()=>$('job-'+qa.id).scrollIntoView()
  $('stock').textContent='Ngưỡng trong game · '+data.current+' phần'
  $('counts').textContent=jobs.length+' phiếu　 /　 '+jobs.filter(j=>j.status==='review').length+' chờ duyệt　 /　 '+jobs.filter(j=>j.status==='done').length+' đã duyệt'
  const open=new Set([...document.querySelectorAll('details[open]')].map(e=>e.id))
  $('list').textContent=jobs.length?'':'Chưa có phiếu. Thử ngưỡng 50 để xem báo cáo đầu tiên.'
  for(const j of jobs.reverse()){
  const box=add($('list'),'article',''),line=add(box,'div','','line')
- add(line,'small',new Date(j.created).toLocaleString('vi-VN')+' · '+(j.kind==='code'?'Developer · C#':j.kind==='ai'?'Codex':'C# cục bộ'))
+ box.id='job-'+j.id
+ add(line,'small',new Date(j.created).toLocaleString('vi-VN')+' · '+(j.kind==='playtest'?'QA · Playtester':j.kind==='code'?'Developer · C#':j.kind==='ai'?'Codex':'C# cục bộ'))
  add(line,'b',names[j.status],j.status)
  add(box,'h3',j.goal)
  if(j.kind==='code'){
@@ -75,11 +129,20 @@ async function refresh(body){
  }
  j.steps.forEach((s,i)=>{
  const d=add(box,'details','');d.id=j.id+i;d.open=open.has(d.id)
- add(d,'summary',(s.end?'✓ ':j.status==='blocked'?'× ':'… ')+s.role)
+ add(d,'summary',(s.failed?'× ':s.end?'✓ ':j.status==='blocked'?'× ':'… ')+s.role)
  if(s.text)add(d,'pre',s.text)
  })
  if(j.error)add(box,'pre',j.error,'blocked')
  if(j.result)add(box,'pre',j.result)
+ if(j.kind==='playtest'){
+  if(['passed','failed'].includes(j.status)){
+   const button=add(box,'button','Xem lại đường đi')
+   button.onclick=()=>replay(box,j.id,button)
+   add(box,'a','Tải nhật ký JSON').href='/playtest/'+j.id
+   box.querySelector('a').download='playtest-'+j.id+'.json'
+  }
+  continue
+ }
  if(j.status==='review'){
  if(j.kind==='code')add(box,'button','Chơi thử đề xuất','alt').onclick=()=>{play('',j.id);$('game').scrollIntoView()}
  add(box,'button',j.kind==='ai'?'Duyệt và lưu đặc tả':'Áp dụng vào game').onclick=()=>refresh({action:'approve',id:j.id})
@@ -92,6 +155,7 @@ async function refresh(body){
  }
  }catch(e){$('error').textContent=e.message}finally{if(body)busy=false}
 }
+$('runQA').onclick=()=>refresh({action:'new',kind:'playtest'})
 $('test').onclick=()=>refresh({action:'new',kind:'balance',limit:Number($('limit').value)})
 $('send').onclick=()=>{if(confirm('Gửi yêu cầu và ngữ cảnh dự án cho Codex, dùng tối đa 5 lượt?'))refresh({action:'new',kind:'ai',goal:$('goal').value})}
 let moves='',candidate='',seq=0

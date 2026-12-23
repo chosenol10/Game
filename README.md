@@ -1,5 +1,13 @@
 # Làng nhỏ · v1.0
 
+## AI Playtester trên nhánh main
+
+Mở **Studio.cmd** trên Windows với Node.js 22+, chọn **Chạy 4 kịch bản** trong [Studio](http://127.0.0.1:4731/), rồi chọn **Xem phiếu QA** và **Xem lại đường đi**. Kéo thanh trượt để xem phím, tọa độ và ví ở từng bước. Phiếu có thể tải về dưới dạng JSON. Chạy lại sau khi sửa game để so sánh kết quả.
+
+Bot tìm đường theo chiều rộng trên lưới 0,4 m và dùng phím mô phỏng để chơi bốn tình huống định trước. Mỗi lượt dùng một phòng trong bộ nhớ, thời gian mô phỏng và đầu vào cố định. Bot kiểm tra logic game, không cần API, không đo FPS, chất lượng hình ảnh hoặc độ trễ mạng thực. Không dùng dữ liệu lưu của người chơi.
+
+Chạy riêng bằng `node Studio/playtester.cjs` để nhận JSON trên đầu ra chuẩn và mã thoát 1 khi phát hiện sai lệch. Chạy qua Studio để tự tạo phiếu trong Sổ bàn giao. Nhật ký nằm tại `.studio/<id>/playtest.json`. Bộ thử `node Tests/studio.mjs` còn thay đổi giá cá trên bản sao để xác minh bot báo lỗi.
+
 **Bản thử Coach trên main** · Mở Choi-LAN.cmd và bấm **Q** trong game để xem đánh giá thao tác. Bản ZIP v1.0 ban đầu chưa có Coach. [Cách tính](Play/LAN.md)
 
 [Tải bản phát hành v1.0](https://github.com/chosenol10/Game/releases/tag/v1.0) · [Hướng dẫn bắt đầu](BAT-DAU.txt)

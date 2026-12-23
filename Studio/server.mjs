@@ -10,6 +10,7 @@ process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const run=promisify(execFile)
 const dir='.studio', core='Game/Assets/Core/', config=core+'Balance.cs'
 const read=f=>fs.readFileSync(f,'utf8')
+const playVersion=()=>createHash('sha256').update(['Studio/playtester.cjs','Play/room.cjs','Play/world.cjs','Play/coach.js','Play/game.js','Play/lan.js','Play/rules.js','Play/vendor/three.min.js'].map(read).join('\n')).digest('hex')
 const version=()=>createHash('sha256').update(['Tests/Smoke.cs',...fs.readdirSync(core).filter(x=>x.endsWith('.cs')).sort().map(x=>core+x)].map(read).join('\n')).digest('hex')
 const source=n=>'namespace LifeSim { public static class Balance { public const int StockLimit = '+n+'; } }\n'
 function write(f,s){
@@ -46,6 +47,26 @@ async function execute(j){
   }
   try{
     fs.mkdirSync(path)
+    if(j.kind==='playtest'){
+      j.hash=playVersion()
+      const report=await run(process.execPath,['Studio/playtester.cjs'],{windowsHide:true,timeout:60000})
+        .catch(e=>{if(e.code===1&&e.stdout?.trim().startsWith('{'))return e;throw e})
+      const data=JSON.parse(report.stdout)
+      if(!data.cases?.length||j.hash!==playVersion())throw Error('Không có kết quả hoặc mã game vừa thay đổi. Hãy chạy lại.')
+      data.hash=j.hash
+      write(path+'/playtest.json',JSON.stringify(data))
+      const failed=data.cases.filter(c=>!c.ok)
+      j.steps=data.cases.map(c=>({
+        role:'QA · '+c.name,end:new Date(),failed:!c.ok,
+        text:[...c.checks.map(t=>(t.ok?'✓ ':'× ')+t.label+' · cần '+t.expected+' · thực tế '+t.actual),
+         'Phút trong game '+c.gameMinute+' · '+c.trace.length+' bước · '+c.seconds+' giây mô phỏng',
+         c.error&&[c.objective,c.error,c.message,'Các phím cuối '+c.trace.filter(t=>t.key!=='wait').slice(-10).map(t=>t.key).join(' → ')].join('\n')].filter(Boolean).join('\n')
+      }))
+      j.result=data.passed+'/'+data.cases.length+' kịch bản đạt · '+data.cases.reduce((n,c)=>n+c.checks.length,0)+' lần đối chiếu · mã '+j.hash.slice(0,10)
+      j.status=failed.length?'failed':'passed'
+      if(failed.length)j.error=failed.map(c=>c.name+' · '+c.error).join('\n')
+      save();pump();return
+    }
     j.hash=version()
     if(j.kind==='code'){
       await develop(j,path,step)
@@ -76,7 +97,11 @@ function pump(){
 function act(body){
   if(body.action==='new'){
     const {kind,goal,limit}=body
-    if(kind==='ai'||kind==='code'){
+    if(kind==='playtest'){
+      if(jobs.some(x=>x.kind===kind&&['queued','running'].includes(x.status)))throw Error('Đã có lượt chơi thử trong hàng đợi')
+      jobs.push({id:randomUUID(),kind,goal:'AI Playtester · Kiểm tra làng',status:'queued',created:new Date(),steps:[]})
+      save();pump();return
+    }else if(kind==='ai'||kind==='code'){
       if(typeof goal!=='string'||!goal.trim()||goal.length>900) throw Error('Cần yêu cầu từ 1 đến 900 ký tự')
     }else if(kind!=='balance'||!Number.isInteger(limit)||limit<1||limit>200) throw Error('Chọn số nguyên từ 1 đến 200')
     jobs.push({id:randomUUID(),kind,goal:kind!=='balance'?goal:'Thử ngưỡng kho '+limit,limit:kind==='balance'?limit:null,status:'queued',created:new Date(),steps:[]})
@@ -113,6 +138,10 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'&&req.url==='/'){
       res.setHeader('Content-Type','text/html; charset=utf-8')
       return res.end(read('Studio/index.html'))
+    }
+    const match=/^\/playtest\/([a-f0-9-]{36})$/.exec(req.url)
+    if(req.method==='GET'&&match&&jobs.some(j=>j.kind==='playtest'&&j.id===match[1]&&['passed','failed'].includes(j.status))){
+      return res.end(read(dir+'/'+match[1]+'/playtest.json'))
     }
     if(req.url!=='/jobs') throw Error('URL')
     if(req.method==='POST'){
