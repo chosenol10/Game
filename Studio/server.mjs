@@ -5,12 +5,13 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {randomUUID,createHash} from 'node:crypto'
 import {agent,plan} from './agent.mjs'
+import {fingerprint as playVersion,roomFile,sandbox,simulate,propose} from './repair.mjs'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const run=promisify(execFile)
 const dir='.studio', core='Game/Assets/Core/', config=core+'Balance.cs'
 const read=f=>fs.readFileSync(f,'utf8')
-const playVersion=()=>createHash('sha256').update(['Studio/playtester.cjs','Play/room.cjs','Play/world.cjs','Play/coach.js','Play/game.js','Play/lan.js','Play/rules.js','Play/vendor/three.min.js'].map(read).join('\n')).digest('hex')
+const revision=j=>j.kind==='repair'?playVersion():version()
 const version=()=>createHash('sha256').update(['Tests/Smoke.cs',...fs.readdirSync(core).filter(x=>x.endsWith('.cs')).sort().map(x=>core+x)].map(read).join('\n')).digest('hex')
 const source=n=>'namespace LifeSim { public static class Balance { public const int StockLimit = '+n+'; } }\n'
 function write(f,s){
@@ -47,13 +48,50 @@ async function execute(j){
   }
   try{
     fs.mkdirSync(path)
+    if(j.kind==='repair'){
+      const parent=jobs.find(q=>q.id===j.parent)
+      const folder=path+'/trial'
+      const original=JSON.parse(read(dir+'/'+parent.id+'/playtest.json'))
+      if(j.hash!==playVersion())throw Error('Game đã đổi. Hãy chạy lại Playtester.')
+      sandbox(folder)
+      const target=folder+'/'+roomFile
+      if(j.demo)fs.copyFileSync(dir+'/'+parent.id+'/demo/'+roomFile,target)
+      if(playVersion(folder)!==original.hash)throw Error('Bản thử khác mã đã báo lỗi')
+      const base=read(target)
+      write(path+'/before.cjs',base)
+      await step('Director',()=>parent.error+'\nPhiếu QA '+parent.id)
+      await step('Developer',()=>{
+        const fix=propose(base,original)
+        write(target,fix.src)
+        return roomFile+'\n'+fix.diff
+      })
+      await step('QA · Chơi lại bản sửa',async()=>{
+        const tested=await simulate(folder)
+        write(path+'/retest.json',JSON.stringify(tested))
+        const failed=tested.cases.filter(c=>!c.ok)
+        if(failed.length||tested.cases.length!==original.cases.length)
+          throw Error('QA chưa đạt · '+failed.map(c=>c.error).join(' · '))
+        j.candidate=playVersion(folder)
+        return tested.cases.map(c=>c.name+' · đạt '+c.checks.length+' đối chiếu').join('\n')
+      })
+      if(j.hash!==playVersion())throw Error('Game vừa đổi. Hãy kiểm tra lại.')
+      j.result=j.demo?'Diễn tập đạt. Bản sao đã sửa đúng. Game hiện tại giữ nguyên.':'QA đã kiểm tra lại. Xem thay đổi trước khi duyệt. Mở lại phòng LAN sau khi áp dụng.'
+      j.status=j.demo?'passed':'review'
+      save();pump();return
+    }
     if(j.kind==='playtest'){
       j.hash=playVersion()
-      const report=await run(process.execPath,['Studio/playtester.cjs'],{windowsHide:true,timeout:60000})
-        .catch(e=>{if(e.code===1&&e.stdout?.trim().startsWith('{'))return e;throw e})
-      const data=JSON.parse(report.stdout)
+      const folder=j.demo?path+'/demo':'.'
+      if(j.demo){
+        sandbox(folder)
+        const file=folder+'/'+roomFile
+        const src=read(file)
+        if(!src.includes('value=p.fish*4'))throw Error('Giá cá gốc đã thay đổi. Hãy chạy kiểm tra thật.')
+        write(file,src.replace('value=p.fish*4','value=p.fish*1'))
+      }
+      const data=await simulate(folder)
       if(!data.cases?.length||j.hash!==playVersion())throw Error('Không có kết quả hoặc mã game vừa thay đổi. Hãy chạy lại.')
-      data.hash=j.hash
+      data.hash=playVersion(folder)
       write(path+'/playtest.json',JSON.stringify(data))
       const failed=data.cases.filter(c=>!c.ok)
       j.steps=data.cases.map(c=>({
@@ -62,9 +100,13 @@ async function execute(j){
          'Phút trong game '+c.gameMinute+' · '+c.trace.length+' bước · '+c.seconds+' giây mô phỏng',
          c.error&&[c.objective,c.error,c.message,'Các phím cuối '+c.trace.filter(t=>t.key!=='wait').slice(-10).map(t=>t.key).join(' → ')].join('\n')].filter(Boolean).join('\n')
       }))
-      j.result=data.passed+'/'+data.cases.length+' kịch bản đạt · '+data.cases.reduce((n,c)=>n+c.checks.length,0)+' lần đối chiếu · mã '+j.hash.slice(0,10)
+      j.result=data.passed+'/'+data.cases.length+' kịch bản đạt · '+data.cases.reduce((n,c)=>n+c.checks.length,0)+' lần đối chiếu · mã '+data.hash.slice(0,10)
       j.status=failed.length?'failed':'passed'
-      if(failed.length)j.error=failed.map(c=>c.name+' · '+c.error).join('\n')
+      if(failed.length){
+        j.error=failed.map(c=>c.name+' · '+c.error).join('\n')
+        jobs.push({id:randomUUID(),parent:j.id,kind:'repair',demo:j.demo,hash:j.hash,
+          goal:(j.demo?'Diễn tập · ':'')+'Developer · Xử lý lỗi Playtester',status:'queued',created:new Date(),steps:[]})
+      }
       save();pump();return
     }
     j.hash=version()
@@ -99,7 +141,8 @@ function act(body){
     const {kind,goal,limit}=body
     if(kind==='playtest'){
       if(jobs.some(x=>x.kind===kind&&['queued','running'].includes(x.status)))throw Error('Đã có lượt chơi thử trong hàng đợi')
-      jobs.push({id:randomUUID(),kind,goal:'AI Playtester · Kiểm tra làng',status:'queued',created:new Date(),steps:[]})
+      const demo=body.demo===true
+      jobs.push({id:randomUUID(),kind,demo,goal:demo?'Diễn tập · Lỗi giá cá trên bản sao':'AI Playtester · Kiểm tra làng',status:'queued',created:new Date(),steps:[]})
       save();pump();return
     }else if(kind==='ai'||kind==='code'){
       if(typeof goal!=='string'||!goal.trim()||goal.length>900) throw Error('Cần yêu cầu từ 1 đến 900 ký tự')
@@ -108,6 +151,22 @@ function act(body){
     save();pump();return
   }
   const j=jobs.find(x=>x.id===body.id)
+  if(j?.kind==='repair'){
+    const path=dir+'/'+j.id
+    if(j.demo)throw Error('Không áp dụng phiếu diễn tập')
+    if(body.action==='undo'&&j.status==='done'&&j.after===playVersion()){
+      const original=read(path+'/before.cjs')
+      if(digest(original)!==j.backup)throw Error('Bản sao đã đổi')
+      write(roomFile,original);j.status='undone';j.undone=new Date();save();return
+    }
+    if(j.status!=='review')throw Error('Phiếu chưa sẵn sàng')
+    if(body.action==='reject'){j.status='rejected';save();return}
+    if(body.action!=='approve'||playVersion()!==j.hash||playVersion(path+'/trial')!==j.candidate||read(roomFile)!==read(path+'/before.cjs'))
+      throw Error('Bản game hoặc bản sửa đã đổi. Hãy chạy lại Playtester.')
+    j.backup=digest(read(roomFile))
+    write(roomFile,read(path+'/trial/'+roomFile))
+    j.after=playVersion();j.status='done';j.decided=new Date();save();return
+  }
   if(body.action==='undo'){
     if(!j||j.status!=='done'||!j.after||j.after!==version()||!['balance','code'].includes(j.kind))
       throw Error('Mã đã đổi hoặc phiếu chưa áp dụng. Không thể hoàn tác an toàn.')
@@ -165,7 +224,7 @@ server.listen(port,'127.0.0.1',()=>{
   for(const j of jobs) if(['running','queued'].includes(j.status)){
     j.status='blocked';j.error='Phiên trước bị ngắt. Hãy chạy lại.'
   }
-  for(const j of jobs) if(j.status==='review'&&j.hash!==version()){
+  for(const j of jobs) if(j.status==='review'&&j.hash!==revision(j)){
     j.status='blocked';j.error='Phiếu của bản mã trước. Đọc lại bàn giao hoặc chạy lại để duyệt.'
   }
   save()

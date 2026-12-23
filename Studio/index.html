@@ -29,6 +29,8 @@ progress{accent-color:#247962;width:100%}#feedback{color:#ffe3a0}
 <div class="line"><h2>AI Playtester</h2><small>QA　/　PHÒNG THỬ RIÊNG</small></div>
 <p>Bot tự tìm đường, gặt lúa, chặt cây, câu cá và tặng quà cho Mai. Chạy mô phỏng bằng phím, không dùng GPU hoặc sửa dữ liệu người chơi.</p>
 <button id="runQA">Chạy 4 kịch bản</button><button class="alt" id="latestQA" hidden>Xem phiếu QA</button>
+<button class="alt" id="demoQA">Diễn tập lỗi giá cá</button>
+<p>Developer thử sửa giá và tiền công trên bản sao rồi giao QA chơi lại. Chỉ bản sửa thật đã đạt kiểm thử mới có nút duyệt. Diễn tập không ghi vào game.</p>
 <p id="qaState" role="status"></p>
 </article>
 <article id="game">
@@ -107,9 +109,9 @@ async function refresh(body){
  if(key===last)return
  last=key
  const jobs=data.jobs
- const qa=jobs.findLast(j=>j.kind==='playtest')
- $('runQA').disabled=!!qa&&['running','queued'].includes(qa.status)
- $('qaState').textContent=qa?[names[qa.status],qa.result,qa.error].filter(Boolean).join(' · '):'Chưa chạy. Kết quả sẽ vào Sổ bàn giao.'
+ const qa=jobs.findLast(j=>['playtest','repair'].includes(j.kind))
+ $('demoQA').disabled=$('runQA').disabled=!!qa&&['running','queued'].includes(qa.status)
+ $('qaState').textContent=qa?[qa.goal,names[qa.status],qa.result,qa.error].filter(Boolean).join(' · '):'Chưa chạy. Kết quả sẽ vào Sổ bàn giao.'
  $('latestQA').hidden=!qa
  if(qa)$('latestQA').onclick=()=>$('job-'+qa.id).scrollIntoView()
  $('stock').textContent='Ngưỡng trong game · '+data.current+' phần'
@@ -119,7 +121,7 @@ async function refresh(body){
  for(const j of jobs.reverse()){
  const box=add($('list'),'article',''),line=add(box,'div','','line')
  box.id='job-'+j.id
- add(line,'small',new Date(j.created).toLocaleString('vi-VN')+' · '+(j.kind==='playtest'?'QA · Playtester':j.kind==='code'?'Developer · C#':j.kind==='ai'?'Codex':'C# cục bộ'))
+ add(line,'small',new Date(j.created).toLocaleString('vi-VN')+' · '+(j.kind==='repair'?'Developer → QA':j.kind==='playtest'?'QA · Playtester':j.kind==='code'?'Developer · C#':j.kind==='ai'?'Codex':'C# cục bộ'))
  add(line,'b',names[j.status],j.status)
  add(box,'h3',j.goal)
  if(j.kind==='code'){
@@ -129,11 +131,21 @@ async function refresh(body){
  }
  j.steps.forEach((s,i)=>{
  const d=add(box,'details','');d.id=j.id+i;d.open=open.has(d.id)
+ if(j.kind==='repair'&&s.role==='Developer')d.open=true
  add(d,'summary',(s.failed?'× ':s.end?'✓ ':j.status==='blocked'?'× ':'… ')+s.role)
  if(s.text)add(d,'pre',s.text)
  })
  if(j.error)add(box,'pre',j.error,'blocked')
  if(j.result)add(box,'pre',j.result)
+ if(j.kind==='repair'){
+  add(box,'a','Xem lỗi ban đầu').href='#job-'+j.parent
+  if(j.status==='review'){
+   add(box,'button','Duyệt sửa Play/room.cjs').onclick=()=>refresh({action:'approve',id:j.id})
+   add(box,'button','Từ chối','alt').onclick=()=>refresh({action:'reject',id:j.id})
+  }
+  if(j.status==='done')add(box,'button','Hoàn tác bản sửa','alt').onclick=()=>refresh({action:'undo',id:j.id})
+  continue
+ }
  if(j.kind==='playtest'){
   if(['passed','failed'].includes(j.status)){
    const button=add(box,'button','Xem lại đường đi')
@@ -156,6 +168,7 @@ async function refresh(body){
  }catch(e){$('error').textContent=e.message}finally{if(body)busy=false}
 }
 $('runQA').onclick=()=>refresh({action:'new',kind:'playtest'})
+$('demoQA').onclick=()=>refresh({action:'new',kind:'playtest',demo:true})
 $('test').onclick=()=>refresh({action:'new',kind:'balance',limit:Number($('limit').value)})
 $('send').onclick=()=>{if(confirm('Gửi yêu cầu và ngữ cảnh dự án cho Codex, dùng tối đa 5 lượt?'))refresh({action:'new',kind:'ai',goal:$('goal').value})}
 let moves='',candidate='',seq=0

@@ -2,6 +2,16 @@
 
 ## AI Playtester trên nhánh main
 
+### Tự giao lỗi cho Developer
+
+Sau khi chạy Playtester, Studio tự xếp phiếu Developer nếu có kịch bản lỗi. Chọn **Diễn tập lỗi giá cá** để xem toàn bộ quy trình trên bản sao. Phiếu diễn tập không cho ghi vào game.
+
+Developer dùng quy tắc cục bộ để khôi phục giá bán cá, gỗ, giá táo thường và ưu đãi, tiền công ba nghề theo mức chuẩn của kịch bản. Mỗi bản sửa chỉ thay các hằng số liên quan trong Play/room.cjs. Lỗi chưa hỗ trợ hoặc bản sửa chưa đạt được giữ ở trạng thái bị chặn để kiểm tra thủ công. Không cần API hoặc tài khoản Codex.
+
+Mở **Xem phiếu QA**, xem dòng trước và sau ở mục Developer. Nếu cả bốn kịch bản trên bản sao đều đạt, bạn có thể duyệt hoặc từ chối bản sửa thật. Sau khi duyệt hoặc hoàn tác, dừng phòng LAN bằng Ctrl+C rồi mở lại để nạp luật. Nếu mã nguồn đã thay đổi, chạy lại Playtester. Studio không tự đẩy bản sửa lên GitHub.
+
+Nhật ký kiểm thử lại nằm tại `.studio/<id phiếu Developer>/retest.json`. Lệnh `node Studio/playtester.cjs` chỉ chạy kiểm thử. Mở Studio để dùng hàng đợi sửa lỗi.
+
 Mở **Studio.cmd** trên Windows với Node.js 22+, chọn **Chạy 4 kịch bản** trong [Studio](http://127.0.0.1:4731/), rồi chọn **Xem phiếu QA** và **Xem lại đường đi**. Kéo thanh trượt để xem phím, tọa độ và ví ở từng bước. Phiếu có thể tải về dưới dạng JSON. Chạy lại sau khi sửa game để so sánh kết quả.
 
 Bot tìm đường theo chiều rộng trên lưới 0,4 m và dùng phím mô phỏng để chơi bốn tình huống định trước. Mỗi lượt dùng một phòng trong bộ nhớ, thời gian mô phỏng và đầu vào cố định. Bot kiểm tra logic game, không cần API, không đo FPS, chất lượng hình ảnh hoặc độ trễ mạng thực. Không dùng dữ liệu lưu của người chơi.
