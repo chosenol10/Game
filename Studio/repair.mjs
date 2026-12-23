@@ -4,7 +4,7 @@ import {promisify} from 'node:util'
 import {createHash} from 'node:crypto'
 const run=promisify(execFile)
 export const roomFile='Play/room.cjs'
-const files=['Studio/playtester.cjs',roomFile,'Play/world.cjs','Play/coach.js','Play/game.js','Play/lan.js','Play/rules.js','Play/vendor/three.min.js']
+const files=['Studio/playtester.cjs',roomFile,'Play/life.cjs','Play/world.cjs','Play/coach.js','Play/game.js','Play/lan.js','Play/rules.js','Play/vendor/three.min.js']
 export const fingerprint=(dir='.')=>createHash('sha256').update(files.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')).digest('hex')
 export function sandbox(folder){
  for(const file of files){

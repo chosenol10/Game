@@ -25,3 +25,4 @@ T23,QA,review,"v1.0 WebGL. Nghiệm thu kinh tế, khôi phục và gói Windows
 T24,AI,review,"Coach cá nhân cho từng tab. Tests/coach.cjs, Tests/lan-client.cjs và Tests/lan.cjs."
 T25,QA,done,"Playtester. 4 kịch bản đạt 38 đối chiếu. Đã kiểm tra phiếu và xem đường đi trong Studio. Tests/studio.mjs phát hiện sai giá cá trên bản sao."
 T26,Developer,done,"Playtester chuyển lỗi cho Developer, QA chạy lại bản sao và chờ duyệt. Tests/studio.mjs đã thử lỗi kép, chặn sửa, duyệt và hoàn tác."
+T27,QA,done,"v1.1. Ba cư dân tự sinh hoạt. Đã thử 30 ngày, hai người chia táo, lưu trí nhớ và 5 kịch bản Playtester."

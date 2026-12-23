@@ -142,6 +142,26 @@ const scenarios=[
   await step('KeyT');await step('KeyP')
   check('Không trừ thêm táo',p.apples,1)
   check('Không nhận tim trùng',p.bonds[0].points,3)
+ }],
+ ['Mai · chủ động xin táo',async({go,step,read,state,p,check,goal})=>{
+  goal('Mua táo rồi đứng cách xa sạp')
+  await go([2,9.6],.45);await step('Digit2');await go([-2,9.6],.45)
+  const mai=state.residents[0]
+  goal('Đợi Mai tìm đến')
+  for(let j=0;j<150&&!(mai.ask===0&&Math.hypot(p.x-mai.x,p.z-mai.z)<2);j++)await step()
+  await step()
+  check('Mai tìm đúng người',mai.ask,0)
+  check('Gợi ý chia táo',read('$("social").textContent.includes("Chia 1 táo")'),true)
+  const hunger=mai.hunger
+  goal('Chia táo và kiểm tra trí nhớ')
+  await step('KeyU')
+  check('Đã chia táo',p.apples,0)
+  check('Mai bớt đói',mai.hunger<hunger-40,true)
+  await step('KeyU')
+  check('Chỉ ghi nhớ một lần',p.bonds[0].helped,1)
+  await step('KeyT')
+  await step()
+  check('Mai nhớ người giúp',read('$("dialog").textContent.includes("Cảm ơn quả táo")'),true)
  }]
 ]
 async function run(){

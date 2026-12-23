@@ -71,7 +71,7 @@ app.on('error',err=>{
 app.listen(port,local?'127.0.0.1':'0.0.0.0',()=>{
  persist()
  const host='http://127.0.0.1:'+port+'/#'+room.tickets[0]
- console.log('Lang nho v1.0 - LAN')
+ console.log('Lang nho v1.1 - LAN')
  console.log('CHU PHONG  '+host)
  for(const ip of local?['127.0.0.1']:ips)console.log('MOI BAN    http://'+ip+':'+port+'/#'+room.tickets[1])
  if(!local&&!ips.length)console.log('Khong tim thay IP LAN. Kiem tra ket noi Wi-Fi.')

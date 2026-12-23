@@ -1,4 +1,8 @@
-# Làng nhỏ v1.0 · Hai người cùng làng
+# Làng nhỏ v1.1 · Hai người cùng làng
+
+Trong phòng mới, đến sạp mua táo bằng phím 2 rồi đứng gần sạp. Khoảng 6 giây sau khi vào làng, Mai có thể tìm đến xin táo. Đứng gần và bấm U để chia một quả, sau đó bấm T để nghe Mai nhắc lại. Bấm N để xem hoạt động và nhu cầu của dân làng. Đóng sổ trước khi giúp. Khi mở Coach bằng Q, phím U bật hoặc tắt gợi ý.
+
+Mỗi người có thể hỏi xin táo một lần mỗi ngày khi đói, ưu tiên người thân thiết ở gần có táo. Sau 45 phút trong game, họ tự đi ăn nếu chưa được giúp. Mỗi lần giúp tăng 1 tim, tối đa 5. Quan hệ và số lần giúp được lưu riêng theo vị trí chủ hoặc khách. Sạp vẫn bán hàng khi Mai đi vắng.
 
 ## Huấn luyện viên cá nhân
 
@@ -65,7 +69,7 @@ Bấm H tới cửa rồi E vào nhà. WASD di chuyển, M đổi màu, L đổi
 
 ## Bữa cá chung
 
-Kiểm tra chữ v1.0 trên màn hình vào làng. Mỗi người có thể nấu tại bàn có đèn trong nhà. Bấm H rồi E để vào nhà đã xây. Đi sát bàn, bấm K để dùng 1 cá và 1 gỗ trong túi nấu 2 phần. Bấm J để ăn 1 phần, giảm 30 điểm đói và hồi 20 năng lượng. Cả hai dùng chung đĩa trên bàn. Ăn hết mới nấu tiếp. Phần còn lại được lưu khi đóng phòng.
+Kiểm tra chữ v1.1 trên màn hình vào làng. Mỗi người có thể nấu tại bàn có đèn trong nhà. Bấm H rồi E để vào nhà đã xây. Đi sát bàn, bấm K để dùng 1 cá và 1 gỗ trong túi nấu 2 phần. Bấm J để ăn 1 phần, giảm 30 điểm đói và hồi 20 năng lượng. Cả hai dùng chung đĩa trên bàn. Ăn hết mới nấu tiếp. Phần còn lại được lưu khi đóng phòng.
 
 ## Việc riêng của mỗi người
 

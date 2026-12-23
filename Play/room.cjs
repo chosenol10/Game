@@ -1,4 +1,5 @@
 const {randomBytes}=require('node:crypto')
+const {life,profiles}=require('./life.cjs')
 const token=()=>randomBytes(16).toString('hex')
 const jobs=[
  {name:'Nông dân',task:'Gặt 2 bó lúa',hint:'E gần dấu vàng ở ruộng. Có thể làm qua nhiều vụ.',target:2,pay:5},
@@ -30,7 +31,8 @@ function createRoom(old,clock=Date.now,random=Math.random){
  if(state.home)world.setHome(state.home)
  const tickets=[token(),token()]
  const sessions=[null,null]
- let npc=world.advance(0)
+ const brain=life(state,world)
+ let npc=brain.update(0)
  function tick(dt){
   if(sessions.some(s=>s&&clock()-s.seen<6000)){
    state.minutes+=dt*2
@@ -38,7 +40,8 @@ function createRoom(old,clock=Date.now,random=Math.random){
     const k=sessions.findIndex(s=>s&&s.chat===i&&clock()-s.seen<1500)
     return state.players[k]
    })
-   npc=world.advance(dt,listeners)
+   const outside=sessions.map((s,k)=>s&&!s.room&&clock()-s.seen<6000?state.players[k]:null)
+   npc=brain.update(dt,outside,listeners)
   }
  }
  function trade(p,cmd,s,now){
@@ -95,11 +98,27 @@ function createRoom(old,clock=Date.now,random=Math.random){
      const q=state.players[sessions.indexOf(a)]
      q.hunger=Math.min(100,q.hunger+12)
     }
-    state.minutes=(Math.floor(state.minutes/1440)+1)*1440+420
+    const morning=(Math.floor(state.minutes/1440)+1)*1440+420
+    while(state.minutes<morning){
+     const delta=Math.min(1,morning-state.minutes)
+     state.minutes+=delta
+     npc=brain.update(delta/2)
+    }
     state.nights++
     return done('Cả nhà thức dậy lúc 07:00')
    }
    return fail('Đến cạnh giường để ngủ')
+  }
+  if(cmd.op==='help'){
+   const i=cmd.npc,r=state.residents[i]
+   if(!Number.isInteger(i)||!r||r.ask!==state.players.indexOf(p)||r.until<=state.minutes||!near(npc[i],3))
+    return fail('Hãy lại gần người đang nhờ bạn')
+   if(!p.apples)return fail('Bạn không còn táo')
+   const b=p.bonds[i]
+   p.apples--;r.ask=null;r.hunger=Math.max(0,r.hunger-42);r.meals++
+   b.helped=(b.helped||0)+1;b.lastHelp=Math.floor(state.minutes/1440)
+   b.points=Math.min(5,b.points+1)
+   return done(profiles[i].name+' cảm ơn bạn · '+b.points+'/5 ♥')
   }
   if(cmd.op==='chat'||cmd.op==='gift'){
    const i=cmd.npc
@@ -182,10 +201,12 @@ function createRoom(old,clock=Date.now,random=Math.random){
    if(state.home||p.logs<world.priceWood)return fail('Đã có nhà hoặc thiếu gỗ')
    if(!Number.isInteger(lot)||!world.lots[lot]||!Number.isInteger(roof)||!world.roofs[roof])return fail('Lựa chọn không hợp lệ')
    const l=world.lots[lot],b=world.cabinWall
+   if(state.residents.some(q=>Math.abs(q.x-l.x)<b.w+.6&&Math.abs(q.z-l.z)<b.d+.6))return fail('Chờ dân làng đi khỏi lô đất')
    if(state.players.some(q=>Math.abs(q.x-l.x)<b.w+.32&&Math.abs(q.z-l.z)<b.d+.32))return fail('Có người trên lô đất. Hãy chọn lô khác.')
    p.logs-=world.priceWood
    state.home={lot,roof}
    world.setHome(state.home)
+   brain.resetPaths()
    return done('Đã xây nhà chung · H về nhà')
   }
   if(state.home&&(cmd.op==='deposit'||cmd.op==='withdraw')){

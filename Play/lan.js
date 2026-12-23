@@ -1,6 +1,6 @@
 'use strict'
 function connectVillage(){
- const version='v1.0 · Coach'
+ const version='v1.1'
  const coach=createPlayCoach()
  let coachOpen=false
  function showCoach(){
@@ -55,26 +55,36 @@ function connectVillage(){
  const gifts=['táo','cá','gỗ']
  const perks=['Táo giá 1 xu','Bán lúa thêm 1 xu','Ca nông dân thêm 1 xu']
  const hearts=i=>'♥'.repeat(bonds[i].points)+'♡'.repeat(5-bonds[i].points)
+ let people=[],seat=-1
+ const requestIndex=()=>people.findIndex(r=>r.ask===seat)
+ function lifeInfo(i){
+  const r=people[i]
+  return extras[i][4]+' · '+r.action+' · '+r.cash+' xu\nĐói '+Math.round(r.hunger)+'% · Sức '+Math.round(r.energy)+'% · '+r.shifts+' ca · '+r.meals+' bữa'+(bonds[i].helped?' · Bạn giúp '+bonds[i].helped+' lần':'')
+ }
+ function offer(i){
+  const r=people[i],d=Math.hypot(pos.x-r.x,pos.z-r.z)
+  return villagers[i].name+' · Mình đói quá, bạn cho mình một quả táo nhé?\n'+(d<2.7?'U  Chia 1 táo':'Lại gần · '+angleTo(r.x,r.z)+' '+Math.ceil(d)+' m')+' · Còn '+Math.max(1,Math.ceil((r.until-minutes)/2))+' giây'
+ }
  function showFriends(){
   socialOpen=true;keys.clear();opened=false;lastMap=time
   board.innerHTML='<small>LÀNG NHỎ　/　SỔ QUAN HỆ</small><h2>Người trong làng</h2>'+
    villagers.map((v,i)=>{
     const p=v.hero.position
-    return '<p><b style="color:#ffce88">'+v.name+'　'+hearts(i)+'</b>　<span id="friend'+i+'">'+angleTo(p.x,p.z)+' '+Math.ceil(pos.distanceTo(p))+' m</span><br>'+v.job+' · Thích '+gifts[i]+' · '+(bonds[i].points>=3?'Đã mở':'3 ♥')+' · '+perks[i]+'</p>'
+    return '<p><b style="color:#ffce88">'+v.name+'　'+hearts(i)+'</b>　<span id="friend'+i+'">'+angleTo(p.x,p.z)+' '+Math.ceil(pos.distanceTo(p))+' m</span><br><span style="white-space:pre-line" id="life'+i+'">'+lifeInfo(i)+'</span><br>'+v.job+' · Thích '+gifts[i]+' · '+(bonds[i].points>=3?'Đã mở':'3 ♥')+' · '+perks[i]+'</p>'
    }).join('')+'T trò chuyện +1 ♥ · P tặng quà +2 ♥<br>Mỗi cách tăng điểm một lần mỗi ngày.<button data-code="Escape">N / Esc　Đóng</button>'
   board.hidden=false
  }
  function conversation(){
   const i=villagers.indexOf(talking),b=bonds[i]
   const day=Math.floor(minutes/1440),gifted=b.gift===day
-  const greeting=first?'Chào bạn mới! ':b.points>=3?'Mừng bạn ghé chơi! ':'Lại gặp bạn rồi! '
+  const greeting=b.helped?'Cảm ơn quả táo bạn cho mình '+(b.lastHelp===day?'hôm nay':'hôm trước')+'! ':first?'Chào bạn mới! ':b.points>=3?'Mừng bạn ghé chơi! ':'Lại gặp bạn rồi! '
   let line
   if(i===0)line=contract===2?'Nhờ bạn sửa sạp mà mình bán hàng yên tâm hơn rồi.':contract===1?'Bạn mang đủ hai khúc gỗ chưa?':'Mình cần 2 gỗ sửa sạp. Mình trả 6 xu nhé?'
   if(i===1)line=stage===3?'Lúa đủ rồi! Ghé cối xay bán nhé.':completed[2]?'Nghe nói bạn câu cá giỏi. Mình thích cá lắm!':'Cối xay nằm ở cuối đường đất, ngay dưới cánh quạt.'
   if(i===2)line=completed[0]?'Mình nhớ bạn đã làm '+completed[0]+' ca ở ruộng. Cảm ơn bạn!':stage<3?'Lúa chín rồi. Bấm V nhận ca trước khi gặt nhé!':'Ăn cơm ở quán mái đỏ để bắt đầu vụ mới nhé.'
   const gift=b.points>=5?'Đã thân thiết':gifted?'Đã nhận quà hôm nay':'P  Tặng 1 '+gifts[i]+' · Có '+[apples,fish,logs][i]
   const quest=i===0&&contract<2?(contract?'Y  Giao 2 gỗ　':'Y  Nhận việc　'):''
-  return talking.name+' · '+talking.job+'　'+hearts(i)+'\n'+greeting+line+'\n'+(b.points>=3?'Đã mở':'3 ♥')+' · '+perks[i]+'\n'+gift+'　'+quest+'T / Esc  Đóng'
+  return talking.name+' · '+talking.job+'　'+hearts(i)+'\n'+(requestIndex()===i?offer(i):greeting+line)+'\n'+(b.points>=3?'Đã mở':'3 ♥')+' · '+perks[i]+'\n'+gift+'　'+quest+'T / Esc  Đóng'
  }
  function showJobs(){
   socialOpen=false
@@ -140,6 +150,7 @@ function connectVillage(){
   }
   minutes=a.minutes
   extras=d.npc
+  people=a.residents;seat=d.i
   other=d.online[1-d.i]?a.players[1-d.i]:null
   if(!inside&&other&&(!peer.hero.visible||peer.hero.position.distanceTo(other)>4))peer.hero.position.set(other.x,other.y,other.z)
   nowName=other?other.name:'Chờ bạn vào'
@@ -241,6 +252,12 @@ function connectVillage(){
    }
    return true
   }
+  if(e.code==='KeyU'&&!cutting&&!cast){
+   const i=requestIndex()
+   if(!cmd&&!e.repeat&&i>=0&&(!talking||talking===villagers[i])){send('help');cmd.npc=i}
+   else if(!e.repeat)note('Chờ dân làng nhờ giúp khi bạn có táo')
+   return true
+  }
   if(talking){
    if(e.code==='KeyP'){
     if(!e.repeat&&!cmd){send('gift');cmd.npc=villagers.indexOf(talking)}
@@ -328,6 +345,7 @@ function connectVillage(){
    villagers.forEach((v,i)=>{
     const p=v.hero.position
     set('friend'+i,angleTo(p.x,p.z)+' '+Math.ceil(pos.distanceTo(p))+' m')
+    set('life'+i,lifeInfo(i))
    })
   }
   const active=connected&&performance.now()-latest<3000
@@ -347,6 +365,10 @@ function connectVillage(){
   set('save',active?'LAN · Máy chủ lưu':'LAN · Chưa kết nối')
   if(plan){$('prompt').hidden=true;return}
   if(talking){$('social').hidden=true;set('dialog',conversation());return}
+  const asked=requestIndex()
+  if(ready&&asked>=0&&!cast&&!cutting&&board.hidden){
+   $('social').hidden=false;set('social',offer(asked))
+  }
   if(ready&&!cast&&!cutting&&!opened&&board.hidden&&time>notice){
    const v=nearestPerson(),i=villagers.indexOf(v)
    if(v&&bonds[i].points>=3&&v!==lastFriend){
@@ -365,8 +387,8 @@ function connectVillage(){
   v.hero.position.lerp({x:p[0],y:.03,z:p[1]},1-Math.exp(-16*dt))
   v.hero.rotation.y=p[2];v.state=p[3]||'Nghỉ'
   for(const {leg,arm,k} of v.limbs){
-   leg.rotation.x=v.state==='Đang đi'?k*Math.sin(time*8)*.55:0
-   arm.rotation.x=-leg.rotation.x
+   leg.rotation.x=p[5]?k*Math.sin(time*8)*.55:0
+   arm.rotation.x=v.state==='Ăn cơm'?1.25:v.state==='Xin một quả táo'?1.1+.2*Math.sin(time*6):['Bán hàng','Xay lúa','Chăm lúa'].includes(v.state)?.8+.4*Math.sin(time*5+k):-leg.rotation.x
   }
  }
  function action(){

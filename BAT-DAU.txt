@@ -1,4 +1,4 @@
-﻿LÀNG NHỎ v1.0    |    MÙA LÚA CHÍN
+﻿LÀNG NHỎ v1.1    |    NHỊP SỐNG TRONG LÀNG
 
 1. Giải nén toàn bộ vào thư mục bạn có quyền ghi.
 2. Trên Windows có Node.js 22 trở lên, mở Choi-LAN.cmd.
@@ -14,3 +14,6 @@ Bản ngoại tuyến 0.9 đi kèm mở bằng Play/index.html, lưu riêng tron
 Hướng dẫn chi tiết nằm trong Play/LAN.md.
 
 Coach · Bấm Q khi rảnh để xem đánh giá, U trong bảng để bật hoặc tắt gợi ý.
+
+
+Trong phòng mới, đến sạp mua táo bằng phím 2 rồi đứng gần sạp. Khoảng 6 giây sau khi vào làng, Mai có thể tìm đến xin táo. Đứng gần và bấm U để chia một quả, sau đó bấm T để nghe Mai nhắc lại. Bấm N để xem hoạt động và nhu cầu của dân làng. Đóng sổ trước khi giúp. Khi mở Coach bằng Q, phím U bật hoặc tắt gợi ý.

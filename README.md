@@ -1,4 +1,4 @@
-# Làng nhỏ · v1.0
+# Làng nhỏ · v1.1
 
 ## AI Playtester trên nhánh main
 
@@ -12,15 +12,17 @@ Mở **Xem phiếu QA**, xem dòng trước và sau ở mục Developer. Nếu c
 
 Nhật ký kiểm thử lại nằm tại `.studio/<id phiếu Developer>/retest.json`. Lệnh `node Studio/playtester.cjs` chỉ chạy kiểm thử. Mở Studio để dùng hàng đợi sửa lỗi.
 
-Mở **Studio.cmd** trên Windows với Node.js 22+, chọn **Chạy 4 kịch bản** trong [Studio](http://127.0.0.1:4731/), rồi chọn **Xem phiếu QA** và **Xem lại đường đi**. Kéo thanh trượt để xem phím, tọa độ và ví ở từng bước. Phiếu có thể tải về dưới dạng JSON. Chạy lại sau khi sửa game để so sánh kết quả.
+Mở **Studio.cmd** trên Windows với Node.js 22+, chọn **Chạy 5 kịch bản** trong [Studio](http://127.0.0.1:4731/), rồi chọn **Xem phiếu QA** và **Xem lại đường đi**. Kéo thanh trượt để xem phím, tọa độ và ví ở từng bước. Phiếu có thể tải về dưới dạng JSON. Chạy lại sau khi sửa game để so sánh kết quả.
 
 Bot tìm đường theo chiều rộng trên lưới 0,4 m và dùng phím mô phỏng để chơi bốn tình huống định trước. Mỗi lượt dùng một phòng trong bộ nhớ, thời gian mô phỏng và đầu vào cố định. Bot kiểm tra logic game, không cần API, không đo FPS, chất lượng hình ảnh hoặc độ trễ mạng thực. Không dùng dữ liệu lưu của người chơi.
 
 Chạy riêng bằng `node Studio/playtester.cjs` để nhận JSON trên đầu ra chuẩn và mã thoát 1 khi phát hiện sai lệch. Chạy qua Studio để tự tạo phiếu trong Sổ bàn giao. Nhật ký nằm tại `.studio/<id>/playtest.json`. Bộ thử `node Tests/studio.mjs` còn thay đổi giá cá trên bản sao để xác minh bot báo lỗi.
 
-**Bản thử Coach trên main** · Mở Choi-LAN.cmd và bấm **Q** trong game để xem đánh giá thao tác. Bản ZIP v1.0 ban đầu chưa có Coach. [Cách tính](Play/LAN.md)
+Trong phòng mới, đến sạp mua táo bằng phím 2 rồi đứng gần sạp. Khoảng 6 giây sau khi vào làng, Mai có thể tìm đến xin táo. Đứng gần và bấm U để chia một quả, sau đó bấm T để nghe Mai nhắc lại. Bấm N để xem hoạt động và nhu cầu của dân làng. Đóng sổ trước khi giúp. Khi mở Coach bằng Q, phím U bật hoặc tắt gợi ý.
 
-[Tải bản phát hành v1.0](https://github.com/chosenol10/Game/releases/tag/v1.0) · [Hướng dẫn bắt đầu](BAT-DAU.txt)
+Mai, An và Lan tự chọn đi làm, ăn hoặc nghỉ theo lịch và nhu cầu. Hành vi chạy theo quy tắc trên máy chủ LAN. Bấm Q để xem Coach. [Hướng dẫn](Play/LAN.md)
+
+[Tải bản phát hành v1.1](https://github.com/chosenol10/Game/releases/tag/v1.1) · [Hướng dẫn bắt đầu](BAT-DAU.txt)
 
 Bản WebGL cho một hoặc hai người trong phòng LAN. Chạy Choi-LAN.cmd để dùng đầy đủ nghề nghiệp, quan hệ và bếp chung kể cả khi chơi một mình. Đã thử hai phiên trên một máy. Chưa xác nhận hai thiết bị vật lý riêng biệt.
 
