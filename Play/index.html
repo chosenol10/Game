@@ -34,6 +34,12 @@ body:has(#indoor:not([hidden])) :is(aside,#bag,footer,#pack,#prompt,#porch,#spot
 #jobs button:hover,#jobs button:focus-visible{background:#38695a;border-color:#ffdf95}
 #jobs button:last-child{background:transparent;text-align:center;font-size:13px}
 </style>
+<style>
+#jobs .skill{display:grid;grid-template-columns:1.5fr 1fr 45px;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff26}
+#jobs .skill b{text-align:right;color:#ffe49b}
+#jobs meter{width:100%;accent-color:#90dfa5}
+#jobs .practice{padding:12px;background:#ffde9317;border-left:3px solid #ffd37c}
+</style>
 <div class="person" id="person0"></div><div class="person" id="person1"></div><div class="person" id="person2"></div>
 <div id="social" hidden></div><div id="dialog" hidden></div><div id="clock"></div><div id="indoor" hidden></div><aside><small>LÀNG NHỎ　/　MÙA LÚA CHÍN</small><h2 id="task">Gặt ba bó lúa</h2><span id="hint">Đi theo dấu chỉ đường</span></aside>
 <div id="bag"></div><div id="spot"></div><div id="toast"></div><div id="prompt" hidden></div>

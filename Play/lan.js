@@ -1,6 +1,18 @@
 'use strict'
 function connectVillage(){
- const version='v1.0'
+ const version='v1.0 · Coach'
+ const coach=createPlayCoach()
+ let coachOpen=false
+ function showCoach(){
+  keys.clear();drag=false;socialOpen=false;coachOpen=true
+  board.innerHTML=coach.html();board.hidden=false
+ }
+ function miss(op,msg){
+  note(coach.record(op,{ok:false,msg})||msg)
+ }
+ function missedFish(){
+  if(connected&&!cmd)miss('reel','Cá đã thoát')
+ }
  document.title='Làng nhỏ · '+version+' · LAN'
  let servings=0
  const plates=[-.73,-.09].map(x=>{
@@ -86,7 +98,7 @@ function connectVillage(){
  document.body.append(panel)
  const input=panel.querySelector('input'),error=panel.querySelector('p[role]')
  const button=panel.querySelector('button')
- document.querySelector('footer').textContent='I  Hướng dẫn　 WASD Đi　 E Tương tác　 V Việc làm　 N Quan hệ　 H Nhà　 G Đồ họa'
+ document.querySelector('footer').textContent='Q Đánh giá　 I Hướng dẫn　 WASD Đi　 E Tương tác　 V Việc làm　 N Quan hệ　 H Nhà　 G Đồ họa'
  const sessionKey=()=>{try{return sessionStorage.getItem(slot)}catch{return null}}
  let session=sessionKey(),live=false,cmd=null,seq=0,revision=-1,resetting=false,ready=false
  let other=null,extras=[],connected=false,latest=0,nowName=''
@@ -110,7 +122,7 @@ function connectVillage(){
   if(me&&(entering||d.correct||layout!==a.layout))rp.set(me.x,.1,me.z)
   if(nights!==null&&a.nights!==nights&&inside)energy=100
   nights=a.nights
-  if(joining){jobs=d.jobs;board.hidden=true;helpOpen=false;talking=null}
+  if(joining){jobs=d.jobs;board.hidden=true;helpOpen=false;coachOpen=false;talking=null}
   if(revision!==a.rev||joining){
    job=p.job;completed=p.completed
    bonds=p.bonds
@@ -134,10 +146,11 @@ function connectVillage(){
   const status=version+' · LAN '+(other?'2':'1')+'/2 · '+nowName+' · '+(!inside&&partner?.ready?'Đang chờ ngủ · H về nhà':a.event)
   const task=jobs[job?.id]
   const work=task?task.name+' '+job.count+'/'+task.target+(job.count>=task.target?' · V nhận lương':' · V xem ca'):'V  Việc làm'
-  const label=inside?status:status+'\n'+work+' · N Quan hệ'
+  const label=inside?status+'\nQ Đánh giá':status+'\n'+work+' · N Quan hệ'
   if(badge.textContent!==label)badge.textContent=label
   if(cmd&&d.seq>=cmd.seq){
    const result=d.result||{ok:false,msg:'Không thể đồng bộ'}
+   const feedback=coach.record(cmd.op,result)
    if(cmd.op==='chat'&&!result.ok)talking=null
    if(cmd.op==='returnHome'&&result.ok)goHome()
    if(cmd.op==='build'&&!result.ok&&plan)buildKey('Escape')
@@ -145,10 +158,11 @@ function connectVillage(){
    if(cmd.op==='reel'&&result.ok&&cast)cast.caught=time
    if(['cast','reel'].includes(cmd.op)&&!result.ok&&cast)endCast(result.msg)
    else note(result.msg)
+   if(feedback)note(feedback)
    cmd=null
   }
   if(cast&&!cast.caught&&!cmd){
-   if(d.bite===null)endCast('Cá đã thoát')
+   if(d.bite===null){endCast('Cá đã thoát');missedFish()}
    else cast.bite=time+d.bite/1000
   }
   seq=d.seq;resetting=false;connected=true;latest=performance.now()
@@ -181,6 +195,16 @@ function connectVillage(){
  }
  function key(e){
   if(!ready||!connected||!live)return true
+  if(coachOpen){
+   if(!e.repeat&&['KeyQ','Escape'].includes(e.code)){coachOpen=false;board.hidden=true}
+   if(!e.repeat&&e.code==='KeyU'){coach.toggle();showCoach()}
+   return true
+  }
+  if(e.code==='KeyQ'&&board.hidden&&!e.repeat){
+   if(talking||plan||cast||cutting||cmd)note('Kết thúc thao tác rồi bấm Q')
+   else showCoach()
+   return true
+  }
   if(helpOpen){
    if(!e.repeat&&['KeyI','Escape'].includes(e.code)){helpOpen=false;board.hidden=true}
    return true
@@ -212,6 +236,7 @@ function connectVillage(){
    if(!e.repeat&&!cmd){
     if(e.code==='Enter'){
      if(logs>=priceWood){send('build');Object.assign(cmd,plan)}
+     else miss('build','Chặt đủ 6 gỗ rồi bấm H để xây nhà.')
     }else buildKey(e.code)
    }
    return true
@@ -228,6 +253,10 @@ function connectVillage(){
    return false
   }
   if(cutting)return false
+  if(e.code==='KeyF'&&!cast&&!nearby()){
+   if(!e.repeat)miss('chop','Đến gần một thân cây')
+   return true
+  }
   if(cast){
    if(e.code==='KeyC'){
     if(!e.repeat&&!cmd&&!cast.caught)send('reel')
@@ -246,7 +275,7 @@ function connectVillage(){
      const i=villagers.indexOf(talking)
      first=bonds[i].chat<0
      send('chat');cmd.npc=i
-    }
+    }else miss('chat','Lại gần dân làng để nói chuyện')
    }
    return true
   }
@@ -344,5 +373,5 @@ function connectVillage(){
   return stage<3?'Gặt lúa':stage===3?'Bán lúa · bạn +'+(bonds[1]?.points>=3?4:3)+' xu':'Mua phần cuối · 3 xu'
  }
  const marketHint=()=>bonds[0]?.points>=3?'1　Bán gỗ · 2　Mua táo giá bạn bè 1 xu':'1　Bán gỗ　·　2　Mua táo'
- return {indoor,key,draw,resident,send,action,marketHint}
+ return {indoor,key,draw,resident,send,action,marketHint,missedFish}
 }

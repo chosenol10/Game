@@ -1,5 +1,7 @@
 # Làng nhỏ · v1.0
 
+**Bản thử Coach trên main** · Mở Choi-LAN.cmd và bấm **Q** trong game để xem đánh giá thao tác. Bản ZIP v1.0 ban đầu chưa có Coach. [Cách tính](Play/LAN.md)
+
 [Tải bản phát hành v1.0](https://github.com/chosenol10/Game/releases/tag/v1.0) · [Hướng dẫn bắt đầu](BAT-DAU.txt)
 
 Bản WebGL cho một hoặc hai người trong phòng LAN. Chạy Choi-LAN.cmd để dùng đầy đủ nghề nghiệp, quan hệ và bếp chung kể cả khi chơi một mình. Đã thử hai phiên trên một máy. Chưa xác nhận hai thiết bị vật lý riêng biệt.

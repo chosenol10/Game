@@ -36,11 +36,11 @@ function persist(){
  previous=data
 }
 const pages=new Map()
-for(const file of ['game.js','lan.js','rules.js','vendor/three.min.js','vendor/LICENSE']){
+for(const file of ['game.js','coach.js','lan.js','rules.js','vendor/three.min.js','vendor/LICENSE']){
  pages.set('/'+file,fs.readFileSync(__dirname+'/'+file))
 }
 pages.set('/',fs.readFileSync(__dirname+'/index.html','utf8')
- .replace('<script src="game.js">','<script src="lan.js"></script><script src="game.js">'))
+ .replace('<script src="game.js">','<script src="coach.js"></script><script src="lan.js"></script><script src="game.js">'))
 const app=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Referrer-Policy','no-referrer')

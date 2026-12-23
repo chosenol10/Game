@@ -1,5 +1,13 @@
 # Làng nhỏ v1.0 · Hai người cùng làng
 
+## Huấn luyện viên cá nhân
+
+Bấm Q khi rảnh trong nhà hoặc ngoài làng. Q hoặc Esc đóng bảng. U trong bảng bật hoặc tắt gợi ý mà vẫn giữ thống kê. Thử bấm F hai lần khi đứng xa cây rồi chặt thành công một cây và xem lại Q.
+
+Mỗi tab giữ tối đa 30 kết quả tương tác trong bộ nhớ. Tải lại trang để xóa. Không ghi lịch sử đánh giá vào tệp phòng hay chuyển sang dịch vụ AI. Theo dõi thu hoạch, mua bán, ăn, chặt, kéo cá, trò chuyện, quà, nhiệm vụ, lương, xây dựng, kho, bếp và ngủ. Không chấm đường đi, mở bảng hay nhập tên.
+
+Tỉ lệ hiển thị là số lần thành công chia số lượt được tính. Từ 10 lượt, bảng so sánh hai nhóm 5 lượt mới nhất. Mô hình Beta–Bernoulli ước tính rủi ro lỗi mỗi loại bằng (số lỗi + 1) / (số lần + 2). Ưu tiên lỗi lặp lại có rủi ro cao và bỏ gợi ý sau khi làm đúng. Thiếu nguyên liệu cũng tính là chưa thành công. Tỉ lệ này phản ánh kết quả tương tác trong phiên.
+
 Để tiếp tục chơi sau khi cập nhật, dừng phòng bằng Ctrl+C và sao lưu thư mục .studio. Giữ thư mục này ở cạnh Choi-LAN.cmd và dùng lại cùng cổng. Máy chủ lưu thêm bản sao .bak. Khi tệp JSON bị cắt, máy chủ giữ tệp lỗi với đuôi .damaged kèm thời gian và thử đọc bản sao. Sao lưu riêng trước khi nâng cấp vì bản .bak được cập nhật theo tiến độ.
 
 ## Hướng dẫn và đồ họa

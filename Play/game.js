@@ -356,6 +356,7 @@ function toolsFrame(){
  const reel=hooked?Math.min(1,(time-cast.caught)/.86):0
  if(reel>=1||(!hooked&&time>cast.bite+2)){
   endCast(hooked?'Đã cất cá vào túi':'Cá đã thoát · C thử lại')
+  if(lan&&!hooked)lan.missedFish()
   return
  }
  hand.rotation.x=1.83+1.15*Math.max(0,1-a*2)+reel*.65

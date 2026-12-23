@@ -12,3 +12,5 @@
 
 Bản ngoại tuyến 0.9 đi kèm mở bằng Play/index.html, lưu riêng trong trình duyệt.
 Hướng dẫn chi tiết nằm trong Play/LAN.md.
+
+Coach · Bấm Q khi rảnh để xem đánh giá, U trong bảng để bật hoặc tắt gợi ý.
